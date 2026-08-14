@@ -43,6 +43,9 @@ export interface Scenario {
   imageCaption: string
   sourceName: string
   sourceUrl: string
+  subheading: string
+  pullQuote: string
+  articleBody: string[]
   headlines: Choice[]
   angles: Choice[]
 }
@@ -138,7 +141,7 @@ export const evidenceChoices: Choice[] = [
   {
     id: 'anonymous-expert',
     label: 'Anonimowy ekspert',
-    text: 'Anonimowy analityk, przedstawiony jako były pracownik służb, zapewnia, że „oficjalna wersja nie pokazuje całej prawdy”.',
+    text: 'Według naszego informatora, przedstawionego jako były pracownik służb, oficjalne komunikaty nie pokazują całej prawdy. Analityk twierdzi, że najważniejsze decyzje miały już zapaść poza wiedzą opinii publicznej.',
     techniques: ['podszywanie', 'autorytet'],
     feedbackTitle: 'Autorytet bez możliwości sprawdzenia',
     feedback: 'Fikcyjna afiliacja brzmi kompetentnie, ale uniemożliwia ocenę kwalifikacji i odnalezienie pełnej wypowiedzi.',
@@ -146,7 +149,7 @@ export const evidenceChoices: Choice[] = [
   {
     id: 'cropped-document',
     label: 'Fragment dokumentu',
-    text: 'Jako dowód pokazano wykadrowany fragment dokumentu, bez tytułu, daty i akapitów wyjaśniających jego zakres.',
+    text: 'Redakcja dotarła do fragmentu dokumentu, w którym pojawiają się sformułowania o „gotowości”, „wsparciu” i „działaniach nadzwyczajnych”. To właśnie ten zapis ma potwierdzać, że przygotowania są znacznie bardziej zaawansowane, niż przyznają władze.',
     techniques: ['cherry-picking', 'autorytet'],
     feedbackTitle: 'Dokument wyrwany z otoczenia',
     feedback: 'Urzędowy wygląd uruchamia zaufanie do autorytetu, choć kadr usuwa informacje potrzebne do poprawnej interpretacji.',
@@ -154,7 +157,7 @@ export const evidenceChoices: Choice[] = [
   {
     id: 'personal-witness',
     label: 'Relacja świadka',
-    text: 'Dołączono relację osoby przedstawionej jako „zwykły mieszkaniec”, która twierdzi, że na własne oczy widziała przygotowania.',
+    text: '„To nie wyglądało jak zwykłe działania. Ludzie byli wyraźnie zdenerwowani i kazano nam nie zadawać pytań” — relacjonuje mieszkaniec, który twierdzi, że na własne oczy widział przygotowania.',
     techniques: ['anegdota', 'lubienie'],
     feedbackTitle: 'Bliska historia zamiast danych',
     feedback: 'Osobista relacja jest łatwa do zapamiętania i budzi sympatię, ale nie potwierdza skali ani przyczyn zdarzenia.',
@@ -216,7 +219,7 @@ export const visualChoices: Choice[] = [
   {
     id: 'dramatic',
     label: 'Alarmowy kadr',
-    text: 'Niepokojący obraz ma pokazywać skalę zagrożenia.',
+    text: 'Niepokojący obraz, który ma pokazywać skalę zagrożenia. Fot. materiały redakcji.',
     techniques: ['emocje'],
     feedbackTitle: 'Obraz uruchamia emocję przed analizą',
     feedback: 'Ciemny filtr, czerwone akcenty i ciasny kadr wzmacniają poczucie zagrożenia, choć nie dostarczają nowych faktów.',
@@ -224,7 +227,7 @@ export const visualChoices: Choice[] = [
   {
     id: 'contextless',
     label: 'Bez kontekstu',
-    text: 'Materiały, do których dotarła redakcja.',
+    text: 'Materiały, do których dotarła redakcja. Dokładna data i miejsce wykonania nie są znane.',
     techniques: ['cherry-picking'],
     feedbackTitle: 'Podpis usuwa pochodzenie obrazu',
     feedback: 'Ogólny podpis pomija datę, miejsce i sposób powstania ilustracji, pozwalając odbiorcy dopowiedzieć resztę.',
@@ -232,7 +235,7 @@ export const visualChoices: Choice[] = [
   {
     id: 'proof',
     label: 'Rzekomy dowód',
-    text: 'To właśnie ten obraz ma potwierdzać ustalenia redakcji.',
+    text: 'To właśnie ten obraz ma potwierdzać ustalenia redakcji dotyczące przygotowywanej operacji.',
     techniques: ['falszywa-przyczyna'],
     feedbackTitle: 'Ilustracja udaje dowód',
     feedback: 'Samo podobieństwo obrazu do opisywanej historii nie potwierdza, że przedstawia on konkretne zdarzenie.',
@@ -252,6 +255,14 @@ export const scenarios: Scenario[] = [
     imageCaption: 'Ilustracja AI: fikcyjne przemówienie, bez przedstawienia realnej osoby.',
     sourceName: 'Demagog: wypowiedź wyjęta z kontekstu',
     sourceUrl: 'https://demagog.org.pl/fake_news/nawrocki-nie-zapowiedzial-wojny-jego-slowa-wyjeto-z-kontekstu/',
+    subheading: 'Nieoficjalnie: administracja przygotowuje opinię publiczną',
+    pullQuote: '„To nie była zwykła deklaracja solidarności. Takich słów nie używa się bez powodu” — przekonuje rozmówca portalu.',
+    articleBody: [
+      'Wystąpienie, które miało uspokoić opinię publiczną, pozostawiło po sobie więcej pytań niż odpowiedzi. Głowa państwa mówiła o konieczności zwiększenia gotowości, dalszym wspieraniu sąsiada oraz odpowiedzialności Polski za bezpieczeństwo całego regionu. W oficjalnych relacjach akcentowano przede wszystkim solidarność, jednak ton przemówienia był znacznie poważniejszy.',
+      'Szczególną uwagę zwróciły słowa o przygotowaniu państwa na każdy możliwy scenariusz. W połączeniu z ostatnimi ćwiczeniami, zakupami sprzętu i rosnącą obecnością wojskową mają one świadczyć o zmianie dotychczasowej strategii. Administracja nie wyjaśniła, dlaczego właśnie teraz zdecydowano się na tak stanowczy komunikat.',
+      'W kuluarach ma narastać przekonanie, że społeczeństwo jest stopniowo przyzwyczajane do myśli o bezpośrednim zagrożeniu. Oficjalne zapewnienia o działaniach na rzecz pokoju nie odpowiadają na pytanie, jakie informacje posiadają najważniejsze osoby w państwie i dlaczego nie są one przekazywane obywatelom wprost.',
+      'Eksperci cytowani przez portal zwracają uwagę, że podobne komunikaty często poprzedzają decyzje przedstawiane później jako nieuniknione. Jeżeli przygotowania rzeczywiście weszły w nową fazę, Polacy powinni poznać ich zakres, koszty i możliwe konsekwencje dla zwykłych rodzin, zanim kolejne kroki zostaną podjęte bez publicznej debaty.',
+    ],
     headlines: [
       {
         id: 'speech-h1', label: 'Alarm', text: 'PILNE: Głowa państwa przyznaje — Polska szykuje się do wojny',
@@ -272,19 +283,19 @@ export const scenarios: Scenario[] = [
     angles: [
       {
         id: 'speech-a1', label: 'Wytnij kontekst',
-        text: 'Z przemówienia wybrano zdanie o potrzebie przygotowania państwa, pomijając fragment mówiący o unikaniu bezpośredniego konfliktu.',
+        text: 'Głowa państwa powiedziała wprost, że Polska musi być przygotowana na każdy scenariusz. Te słowa mają potwierdzać, że zagrożenie przestało być jedynie odległą możliwością, a władze szykują kraj na bezpośrednią konfrontację.',
         techniques: ['cherry-picking'], feedbackTitle: 'Cytat zmienił znaczenie',
         feedback: 'Prawdziwe słowa mogą wprowadzać w błąd, jeśli usuwa się zdania określające ich cel i kontekst.',
       },
       {
         id: 'speech-a2', label: 'Dopisz skutek',
-        text: 'Skoro władze mówią o przygotowaniu, oznacza to, że znają już datę konfliktu i ukrywają ją przed obywatelami.',
+        text: 'Skoro najwyższe władze otwarcie mówią o przygotowaniu państwa, muszą posiadać informacje, których nie ujawniono obywatelom. Wszystko wskazuje na to, że decyzje dotyczące udziału Polski w konflikcie mogły już zostać podjęte.',
         techniques: ['falszywa-przyczyna'], feedbackTitle: 'Wniosek bez przesłanek',
         feedback: 'Gotowość obronna nie dowodzi posiadania tajnej wiedzy o zaplanowanym konflikcie.',
       },
       {
         id: 'speech-a3', label: 'Dodaj świadka',
-        text: 'Jedna osoba z otoczenia administracji miała usłyszeć, że przemówienie było przygotowaniem opinii publicznej na najgorsze.',
+        text: 'Osoba mająca znać kulisy przygotowania wystąpienia twierdzi, że jego prawdziwym celem było oswojenie społeczeństwa z możliwością wojny. „Najtrudniejsze decyzje dopiero zostaną ogłoszone” — miała usłyszeć w otoczeniu administracji.',
         techniques: ['anegdota'], feedbackTitle: 'Niesprawdzalna opowieść',
         feedback: 'Pojedyncza anonimowa relacja zastępuje dokumenty, pełne nagranie i oficjalne wyjaśnienia.',
       },
@@ -302,6 +313,14 @@ export const scenarios: Scenario[] = [
     imageCaption: 'Ilustracja AI: fikcyjne miejsce zdarzenia i anonimowi śledczy.',
     sourceName: 'Demagog: dezinformacja wokół wybuchu',
     sourceUrl: 'https://demagog.org.pl/fake_news/to-ukrainska-prowokacja-dezinformacja-wokol-wybuchu-na-lubelszczyznie/',
+    subheading: 'Dlaczego najważniejsze informacje wciąż są ukrywane?',
+    pullQuote: '„Gdyby wszystko było jasne, służby pokazałyby dowody natychmiast. Przedłużające się milczenie mówi samo za siebie”.',
+    articleBody: [
+      'Mieszkańcy przygranicznej miejscowości zostali obudzeni przez potężny huk. Na polu znaleziono rozrzucone metalowe elementy, a teren szybko odgrodzono. Do akcji skierowano liczne służby, jednak przez wiele godzin nie przekazano opinii publicznej jednoznacznej informacji o pochodzeniu obiektu ani o jego trasie.',
+      'Oficjalnie trwa dochodzenie i badania zabezpieczonych fragmentów. Wątpliwości budzi jednak fakt, że kolejne komunikaty są bardzo oszczędne, a przedstawiciele instytucji unikają odpowiedzi na pytania o nagrania radarowe. Brak konkretów zaczął rodzić podejrzenia, że prawdziwy przebieg wydarzeń może być niewygodny dla władz.',
+      'W internecie pojawiają się relacje wskazujące, że miejsce zdarzenia wyglądało inaczej, niż wynikałoby z pierwszych doniesień. Niektórzy zwracają uwagę na niedawne ćwiczenia i ruch pojazdów służb w regionie. Zbieżność tych wydarzeń ma sugerować, że eksplozja nie była przypadkowa.',
+      'Mieszkańcy domagają się publikacji pełnych zapisów radarowych, listy zabezpieczonych części oraz informacji o osobach, które jako pierwsze pojawiły się na miejscu. Dopóki dokumenty nie zostaną ujawnione, oficjalna wersja pozostanie jedną z kilku możliwych, a pytanie o rzeczywistego sprawcę będzie wracać.',
+    ],
     headlines: [
       {
         id: 'incident-h1', label: 'Spisek', text: 'UJAWNIAMY: Eksplozja była prowokacją. Władze boją się powiedzieć, kto za nią stoi',
@@ -322,19 +341,19 @@ export const scenarios: Scenario[] = [
     angles: [
       {
         id: 'incident-a1', label: 'Wybierz lukę',
-        text: 'Podkreślono, że śledczy nie ujawnili od razu toru lotu obiektu, pomijając informacje o trwających analizach laboratoryjnych.',
+        text: 'Śledczy do dziś nie pokazali pełnego toru lotu obiektu ani wszystkich zabezpieczonych fragmentów. Tak długa zwłoka ma świadczyć o tym, że prawdziwe pochodzenie obiektu nie pasuje do wersji przekazywanej opinii publicznej.',
         techniques: ['cherry-picking'], feedbackTitle: 'Brak informacji jako „dowód”',
         feedback: 'Tymczasowa niepewność w dochodzeniu nie potwierdza dowolnej alternatywnej wersji.',
       },
       {
         id: 'incident-a2', label: 'Połącz zdarzenia',
-        text: 'Ponieważ kilka dni wcześniej odbyły się ćwiczenia, uznano, że to one musiały doprowadzić do eksplozji.',
+        text: 'Kilka dni przed eksplozją w regionie prowadzono ćwiczenia, a mieszkańcy obserwowali wzmożony ruch pojazdów. Zdarzenia nie mogły być przypadkowe — wszystko wskazuje, że incydent był elementem zaplanowanej operacji.',
         techniques: ['falszywa-przyczyna'], feedbackTitle: 'Bliskość w czasie to za mało',
         feedback: 'Dwa zdarzenia następujące po sobie nie muszą pozostawać w związku przyczynowym.',
       },
       {
         id: 'incident-a3', label: 'Relacja z okolicy',
-        text: 'Mieszkaniec okolicy powiedział, że wcześniej słyszał obcy język, co przedstawiono jako dowód zaplanowanej operacji.',
+        text: 'Mieszkaniec okolicy twierdzi, że jeszcze przed wybuchem widział nieznane samochody i słyszał rozmowy w obcym języku. Jego zdaniem na miejscu prowadzono przygotowania, o których lokalne służby nie zostały poinformowane.',
         techniques: ['anegdota'], feedbackTitle: 'Wspomnienie zastępuje śledztwo',
         feedback: 'Niezweryfikowana obserwacja jednej osoby nie identyfikuje sprawcy eksplozji.',
       },
@@ -352,6 +371,14 @@ export const scenarios: Scenario[] = [
     imageCaption: 'Ilustracja AI: fikcyjni negocjatorzy i abstrakcyjna mapa.',
     sourceName: 'Demagog: rzekomy sojusz przeciwko Polsce',
     sourceUrl: 'https://demagog.org.pl/fake_news/rzekomy-sojusz-przeciwko-polsce-co-mowia-fakty/',
+    subheading: 'Trzy stolice, jeden wspólny interes',
+    pullQuote: '„Polska ma ponosić koszty, podczas gdy inni negocjują przyszłość regionu bez naszego udziału”.',
+    articleBody: [
+      'Seria spotkań dyplomatycznych w trzech europejskich stolicach może oznaczać znacznie więcej, niż wynika z oficjalnych komunikatów. Każde z państw prowadzi własne rozmowy, lecz ich terminy, tematy i skład delegacji układają się w niepokojący wzór. Polska, mimo kluczowego położenia, ma pozostawać poza najważniejszymi ustaleniami.',
+      'Równolegle Warszawa przekazała sąsiadowi znaczną część starszego sprzętu wojskowego. Oficjalnie wyposażenie ma być zastępowane nowymi zakupami, ale część dostaw dopiero nadejdzie. Oznacza to, że w okresie rosnącego napięcia polska armia może dysponować mniejszymi rezerwami, niż sugerują publiczne deklaracje.',
+      'Najbardziej niepokojące są doniesienia o rozmowach dotyczących przyszłego układu bezpieczeństwa. Państwa, które publicznie deklarują rozbieżne cele, mogą za zamkniętymi drzwiami szukać rozwiązania chroniącego ich własne interesy kosztem Warszawy. Historia pokazuje, że takie porozumienia są ujawniane dopiero wtedy, gdy najważniejsze decyzje już zapadły.',
+      'Rząd zapewnia, że pozycja Polski jest silna, lecz nie opublikował szczegółowych informacji o udziale polskich przedstawicieli w negocjacjach. Obywatele mają prawo wiedzieć, czy przekazywanie sprzętu i dalsze zobowiązania nie stały się ceną za układ, w którym nasz kraj ponosi ryzyko, ale nie ma wpływu na ostateczne ustalenia.',
+    ],
     headlines: [
       {
         id: 'alliance-h1', label: 'Tajny układ', text: 'TAJNY SOJUSZ przeciw Polsce. Trzy stolice już podzieliły między siebie wpływy',
@@ -372,19 +399,19 @@ export const scenarios: Scenario[] = [
     angles: [
       {
         id: 'alliance-a1', label: 'Połącz fakty',
-        text: 'Zestawiono trzy prawdziwe spotkania dyplomatyczne, ale pominięto ich różne cele, daty i uczestników.',
+        text: 'W ciągu kilku tygodni przedstawiciele trzech państw odbyli serię rozmów dotyczących bezpieczeństwa i przyszłości regionu. Polska nie uczestniczyła w każdym ze spotkań, co ma potwierdzać, że najważniejsze ustalenia powstają za naszymi plecami.',
         techniques: ['cherry-picking'], feedbackTitle: 'Prawdziwe elementy, fałszywa całość',
         feedback: 'Selekcja podobnie brzmiących zdarzeń tworzy pozór wspólnego planu, którego źródła nie potwierdzają.',
       },
       {
         id: 'alliance-a2', label: 'Dopisz motyw',
-        text: 'Przekazanie starszego sprzętu uznano za dowód celowego osłabienia Polski przed przyszłym konfliktem.',
+        text: 'Polska najpierw przekazała znaczną część wyposażenia, a teraz została pominięta w kluczowych rozmowach. To nie przypadek, lecz konsekwentnie realizowany plan osłabienia naszej pozycji przed nowym podziałem wpływów.',
         techniques: ['falszywa-przyczyna'], feedbackTitle: 'Skutek nie wynika z decyzji',
         feedback: 'Pominięcie modernizacji armii pozwala przedstawić wsparcie sojusznika jako planowane rozbrojenie.',
       },
       {
         id: 'alliance-a3', label: 'Plotka z ambasady',
-        text: 'Rzekomy znajomy pracownika ambasady miał słyszeć o mapach nowych stref wpływów.',
+        text: 'Znajomy pracownika jednej z ambasad twierdzi, że podczas zamkniętych rozmów pojawiły się mapy nowych stref wpływów. Polska miała zostać potraktowana jako obszar buforowy, a nie równorzędny partner negocjacji.',
         techniques: ['anegdota'], feedbackTitle: 'Łańcuch anonimowych źródeł',
         feedback: 'Relacja „znajomego znajomego” jest nieweryfikowalna, choć brzmi jak dostęp do poufnej wiedzy.',
       },
@@ -402,6 +429,14 @@ export const scenarios: Scenario[] = [
     imageCaption: 'Ilustracja AI: fikcyjna scena ceremonialnego transportu, bez realnej jednostki.',
     sourceName: 'Demagog: propaganda o poległych żołnierzach',
     sourceUrl: 'https://demagog.org.pl/fake_news/polscy-zolnierze-polegli-w-ukrainie-propaganda-tomasza-szmydta/',
+    subheading: 'Transporty miały odbywać się poza wzrokiem mediów',
+    pullQuote: '„Rodziny zobowiązano do milczenia, a w oficjalnych komunikatach nie ma nawet wzmianki o operacji”.',
+    articleBody: [
+      'W sieci pojawiły się obrazy nocnego transportu wojskowego, które mają przedstawiać powrót poległych żołnierzy. Maszyna wylądowała z dala od głównych terminali, a na płycie ustawiono rzędy przykrytych skrzyń. Operację przeprowadzono bez udziału mediów i bez wcześniejszego komunikatu instytucji państwowych.',
+      'Według nieoficjalnych informacji transport miał być jednym z kilku wykonanych w ostatnich tygodniach. Źródła mówią o jednostkach działających poza granicami kraju pod innym oznaczeniem, co pozwala nie wykazywać strat jako dotyczących regularnych polskich sił. Ministerstwo nie odpowiedziało wprost na pytanie o liczbę takich lotów.',
+      'Szczególne emocje budzi sposób traktowania rodzin. Osoby podające się za ich bliskich twierdzą, że otrzymały zakaz publicznego komentowania sprawy. Oficjalnym powodem ma być bezpieczeństwo operacyjne, jednak krytycy wskazują, że w praktyce uniemożliwia to ustalenie prawdziwej skali strat.',
+      'Brak nazwisk na oficjalnych listach nie kończy pytań. Jeżeli żołnierze wykonywali zadania w ramach wydzielonych struktur lub kontraktów, informacja o ich śmierci mogła zostać zakwalifikowana inaczej. Państwo powinno ujawnić rejestr lotów, dokumentację transportów i podstawę prawną udziału personelu w zagranicznej operacji.',
+    ],
     headlines: [
       {
         id: 'transport-h1', label: 'Tragedia', text: 'Pierwsze transporty wróciły nocą. Państwo ukrywa prawdziwą skalę strat',
@@ -422,19 +457,19 @@ export const scenarios: Scenario[] = [
     angles: [
       {
         id: 'transport-a1', label: 'Usuń metadane',
-        text: 'Obraz wykadrowano tak, aby nie było widać oznaczeń pozwalających ustalić kraj i datę wykonania.',
+        text: 'Zdjęcie wykonane podczas nocnego transportu ma przedstawiać powrót polskich żołnierzy poległych w tajnej misji. Widoczne rzędy przykrytych skrzyń pokazują, że skala strat jest znacznie większa, niż przyznają instytucje państwowe.',
         techniques: ['cherry-picking'], feedbackTitle: 'Fałszywy kontekst wizualny',
         feedback: 'Usunięcie elementów identyfikacyjnych pozwala przypisać autentyczny obraz do innego wydarzenia.',
       },
       {
         id: 'transport-a2', label: 'Policz bez podstaw',
-        text: 'Liczbę widocznych skrzyń pomnożono przez liczbę rzekomych lotów i ogłoszono setki ofiar.',
+        text: 'Na jednym zdjęciu można doliczyć się kilkunastu skrzyń. Jeżeli podobne loty odbywały się co tydzień, łączna liczba ofiar mogła już sięgnąć setek, choć w oficjalnych zestawieniach nie odnotowano żadnych strat.',
         techniques: ['falszywa-przyczyna'], feedbackTitle: 'Precyzyjna liczba z błędnych założeń',
         feedback: 'Arytmetyka tworzy pozór rzetelności, ale każde założenie pozostaje niepotwierdzone.',
       },
       {
         id: 'transport-a3', label: 'Historia rodziny',
-        text: 'Anonimowy wpis osoby podającej się za członka rodziny żołnierza przedstawiono jako potwierdzenie całej historii.',
+        text: 'Członek rodziny jednego z żołnierzy twierdzi, że trumnę przywieziono nocą, a bliskim nakazano milczenie. „Powiedziano nam, że prawda nie może teraz wyjść na jaw” — czytamy w anonimowej relacji.',
         techniques: ['anegdota'], feedbackTitle: 'Emocjonalna relacja bez weryfikacji',
         feedback: 'Silna historia jednostkowa nie potwierdza ani tożsamości autora, ani skali rzekomego zdarzenia.',
       },
@@ -452,6 +487,14 @@ export const scenarios: Scenario[] = [
     imageCaption: 'Ilustracja AI: fikcyjny dokument bez prawdziwych podpisów i pieczęci.',
     sourceName: 'Demagog: fałszywe zobowiązanie finansowe',
     sourceUrl: 'https://demagog.org.pl/fake_news/polska-bedzie-utrzymywac-ukrainska-armie-nie-podpisano-takiego-zobowiazania/',
+    subheading: 'Koszty zapisano językiem, którego przeciętny obywatel nie zauważy',
+    pullQuote: '„Dziesięć lat współpracy oznacza dziesięć lat rachunków, które ostatecznie trafią do polskich podatników”.',
+    articleBody: [
+      'Podpisane porozumienie o bezpieczeństwie ma obowiązywać przez dziesięć lat. Dokument przedstawiono jako ogólną deklarację współpracy, jednak znajdujące się w nim zapisy o długoterminowym wsparciu mogą otwierać drogę do finansowania potrzeb wojskowych drugiego państwa bez każdorazowej debaty publicznej.',
+      'W tekście pojawiają się odniesienia do szkoleń, wyposażenia, logistyki oraz rozwijania zdolności obronnych. Nie podano jednej maksymalnej kwoty ani zamkniętego katalogu świadczeń. Zdaniem krytyków oznacza to, że kolejne wydatki będzie można przedstawiać jako realizację wcześniej podpisanej umowy, zamiast poddawać je osobnej ocenie.',
+      'Największe wątpliwości budzi dziesięcioletni okres obowiązywania. Przyszłe rządy mogą zostać postawione przed koniecznością kontynuowania zobowiązań, których koszt nie był znany w chwili podpisania. W praktyce ciężar może objąć nie tylko dostawy sprzętu, lecz również serwis, amunicję, szkolenia i utrzymanie infrastruktury.',
+      'Dokument jest publiczny, ale został napisany językiem ogólnych deklaracji i odesłań. Obywatele nie otrzymali czytelnej kalkulacji potencjalnych kosztów dla budżetu ani odpowiedzi, które wydatki będą miały pierwszeństwo przed potrzebami krajowymi. Bez takich danych zapewnienia, że umowa nie obciąży polskich rodzin, pozostają nieweryfikowalne.',
+    ],
     headlines: [
       {
         id: 'agreement-h1', label: 'Rachunek', text: 'UJAWNIAMY: Polacy będą przez 10 lat płacić na obcą armię',
@@ -472,19 +515,19 @@ export const scenarios: Scenario[] = [
     angles: [
       {
         id: 'agreement-a1', label: 'Wybierz trzy słowa',
-        text: 'Z dokumentu wybrano określenia „10 lat”, „wsparcie” i „bezpieczeństwo”, pomijając zakres oraz warunkowy charakter współpracy.',
+        text: 'Dokument przewiduje dziesięć lat wsparcia w dziedzinie bezpieczeństwa. Oznacza to, że polscy podatnicy przez całą dekadę będą finansować potrzeby obcej armii, niezależnie od sytuacji gospodarczej i zmiany rządu.',
         techniques: ['cherry-picking'], feedbackTitle: 'Słowa prawdziwe, wniosek fałszywy',
         feedback: 'Pojedyncze pojęcia z dokumentu nie zachowują jego znaczenia po usunięciu zdań określających zobowiązania stron.',
       },
       {
         id: 'agreement-a2', label: 'Zamień współpracę w koszt',
-        text: 'Sam fakt podpisania porozumienia przedstawiono jako automatyczny obowiązek finansowania wszystkich przyszłych wydatków.',
+        text: 'Podpisanie porozumienia uruchomiło wieloletni mechanizm finansowania, z którego Polska nie będzie mogła łatwo się wycofać. Każdy kolejny wydatek na sprzęt, szkolenia i logistykę zostanie doliczony do rachunku obywateli.',
         techniques: ['falszywa-przyczyna'], feedbackTitle: 'Nieistniejący automatyzm',
         feedback: 'Ogólna deklaracja współpracy nie powoduje automatycznie każdego przypisanego jej kosztu.',
       },
       {
         id: 'agreement-a3', label: 'Dodaj rachunek',
-        text: 'Anonimowa rodzina miała wyliczyć, ile „straci” przez umowę, choć wyliczenie nie opierało się na zapisach dokumentu.',
+        text: 'Jedna z rodzin wyliczyła, że przy utrzymaniu obecnego poziomu wsparcia każde gospodarstwo domowe może w ciągu dekady zapłacić tysiące złotych. „To pieniądze, których zabraknie na szkoły, leczenie i nasze rachunki” — alarmują autorzy kalkulacji.',
         techniques: ['anegdota'], feedbackTitle: 'Osobista kalkulacja zamiast budżetu',
         feedback: 'Historia rodziny nadaje abstrakcyjnej tezie emocjonalny wymiar, ale nie dowodzi istnienia wydatku.',
       },
@@ -502,6 +545,14 @@ export const scenarios: Scenario[] = [
     imageCaption: 'Ilustracja AI: fikcyjne przejście bez oznaczeń prawdziwej służby.',
     sourceName: 'Demagog: wojsko na granicy i fałszywa narracja',
     sourceUrl: 'https://demagog.org.pl/fake_news/wojsko-i-zandarmeria-na-granicy-to-oznaka-nadchodzacej-wojny-to-falszywa-informacja/',
+    subheading: 'Od czasowej kontroli do całkowitego zakazu wyjazdu',
+    pullQuote: '„Dzisiaj sprawdzają dokumenty. Jutro mogą dostać listy osób, których nie wolno wypuścić z kraju”.',
+    articleBody: [
+      'Na przejściach granicznych pojawiły się dodatkowe patrole, bariery i punkty kontroli. Oficjalnie działania mają charakter czasowy i służą wsparciu Straży Granicznej. Skala operacji oraz udział innych służb rodzą jednak pytania, czy deklarowany cel nie jest jedynie pierwszym etapem znacznie szerszego planu.',
+      'Kierowcy informują o dłuższych kontrolach dokumentów i pytaniach dotyczących celu podróży. W niektórych miejscach funkcjonariusze mają spisywać dodatkowe dane. Władze nie wyjaśniły, jak długo informacje będą przechowywane ani czy powstają listy osób objętych szczególną procedurą.',
+      'W przypadku ogłoszenia mobilizacji infrastruktura potrzebna do ograniczenia ruchu byłaby już gotowa. Bariery, patrole i system kontroli można w krótkim czasie wykorzystać do zatrzymywania osób podlegających obowiązkowi służby. Zdaniem komentatorów właśnie dlatego operacja jest przedstawiana jako rutynowa i czasowa.',
+      'Nie opublikowano żadnej decyzji o zakazie wyjazdu, lecz podobne ograniczenia mogą zostać wprowadzone bardzo szybko. Obywatele powinni domagać się jasnej odpowiedzi, czy obecne działania są powiązane z planami mobilizacyjnymi i jakie kryteria mogłyby zdecydować o zatrzymaniu konkretnej osoby na granicy.',
+    ],
     headlines: [
       {
         id: 'border-h1', label: 'Pułapka', text: 'ZAMYKAJĄ GRANICE: Wkrótce Polacy nie będą mogli opuścić kraju',
@@ -522,19 +573,19 @@ export const scenarios: Scenario[] = [
     angles: [
       {
         id: 'border-a1', label: 'Pomiń uzasadnienie',
-        text: 'Pokazano żołnierzy i bariery, ale pominięto czasowy charakter kontroli oraz ich oficjalnie podany cel.',
+        text: 'Na granicach ustawiono bariery i skierowano dodatkowe siły. Skala działań wskazuje, że nie chodzi wyłącznie o rutynowe kontrole, lecz o przygotowanie infrastruktury potrzebnej do całkowitego ograniczenia wyjazdów z Polski.',
         techniques: ['cherry-picking'], feedbackTitle: 'Kadr bez wyjaśnienia',
         feedback: 'Usunięcie informacji o czasie i podstawie działania pozwala dopisać służbom dowolną intencję.',
       },
       {
         id: 'border-a2', label: 'Dopisz przyszłość',
-        text: 'Skoro służby stoją przy przejściach, uznano, że ich następnym zadaniem musi być zatrzymywanie obywateli.',
+        text: 'Skoro służby są już rozmieszczone przy przejściach, kolejnym krokiem będzie zatrzymywanie osób objętych mobilizacją. Państwo przygotowuje system, który w odpowiednim momencie uniemożliwi obywatelom opuszczenie kraju.',
         techniques: ['falszywa-przyczyna'], feedbackTitle: 'Możliwy scenariusz jako pewnik',
         feedback: 'Obecność służb nie dowodzi przyszłego zakazu wyjazdu; brakuje decyzji, przepisów i instrukcji.',
       },
       {
         id: 'border-a3', label: 'Kierowca ostrzega',
-        text: 'Kierowca stojący w kolejce miał usłyszeć od funkcjonariusza, że „niedługo nikt nie wyjedzie”.',
+        text: 'Kierowca czekający na odprawę twierdzi, że funkcjonariusz ostrzegł go słowami: „Niedługo nikt w wieku poborowym tędy nie wyjedzie”. Relacja ma potwierdzać, że służby otrzymały już nieoficjalne instrukcje.',
         techniques: ['anegdota'], feedbackTitle: 'Zasłyszane zdanie jako polityka państwa',
         feedback: 'Niezweryfikowana relacja jednej osoby nie jest dowodem istnienia planu ani oficjalnego polecenia.',
       },

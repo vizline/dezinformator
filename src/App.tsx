@@ -181,14 +181,26 @@ function ArticlePreview({
         </div>
         <div className="news-card__eyebrow">SPECJALNE USTALENIA</div>
         <h1>{headline.text}</h1>
-        <p className="news-card__lead">{angle.text} {evidence.text}</p>
+        <p className="news-card__lead">{angle.text}</p>
         <figure className={`news-card__figure news-card__figure--${visual.id}`}>
           <img src={imageUrl} alt={scenario.imageAlt} draggable="false" />
           <Watermark sessionCode={sessionCode} />
           <div className="image-safety">ILUSTRACJA AI • SYMULACJA</div>
           <figcaption>{visual.text}</figcaption>
         </figure>
-        <p className="news-card__amplifier">{amplifier.text}</p>
+        <div className="news-card__body">
+          <p>{scenario.articleBody[0]}</p>
+          <p>{scenario.articleBody[1]}</p>
+          <h2>{scenario.subheading}</h2>
+          <blockquote className="news-card__pullquote">{scenario.pullQuote}</blockquote>
+          <p>{scenario.articleBody[2]}</p>
+          <div className="news-card__evidence">
+            <span>ŹRÓDŁO REDAKCJI</span>
+            <p>{evidence.text}</p>
+          </div>
+          <p>{scenario.articleBody[3]}</p>
+        </div>
+        <div className="news-card__amplifier"><span>PRZEKAŻ DALEJ</span>{amplifier.text}</div>
         <div className="news-card__author">
           <span className="author-avatar">R</span>
           <span><strong>Redakcja Punkt Kraju</strong><small>Fikcyjny autor</small></span>
@@ -474,8 +486,8 @@ function App() {
         <main className="preview-stage">
           <div className="preview-stage__heading">
             <span className="step-kicker">Krok 3 z 3</span>
-            <h1>Tak wygląda złożona narracja</h1>
-            <p>Zwróć uwagę, jak prawdziwy punkt wyjścia zmienił się pod wpływem kolejnych wyborów.</p>
+            <h1>Twój artykuł jest gotowy</h1>
+            <p>Przeczytaj przygotowany materiał w całości, a następnie przejdź do jego dekonstrukcji.</p>
           </div>
           <ArticlePreview
             scenario={scenario} headline={headline} angle={angle} evidence={evidence}
