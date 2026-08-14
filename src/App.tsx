@@ -31,8 +31,9 @@ import {
   type ToolId,
   type VisualChoice,
 } from './data'
+import { KnowledgeMatchingExercise, KnowledgeTheory } from './KnowledgeModule'
 
-type Stage = 'intro' | 'scenario' | 'build' | 'preview' | 'debrief'
+type Stage = 'intro' | 'knowledge-disinfo' | 'knowledge-disinfo-quiz' | 'knowledge-influence' | 'knowledge-influence-quiz' | 'scenario' | 'build' | 'preview' | 'debrief'
 type DebriefStep = 'points' | 'tools' | 'source'
 type ArticlePart = 'headline' | 'lead' | 'evidence' | 'visual' | 'amplifier'
 type QuizPart = Exclude<ArticlePart, 'visual'>
@@ -61,6 +62,7 @@ const emptySelection: SelectionState = {
 }
 
 const storageKey = 'dezinformator-prototype-v1'
+const knowledgeStorageKey = 'dezinformator-knowledge-complete'
 const quizParts: QuizPart[] = ['headline', 'lead', 'evidence', 'amplifier']
 
 const quizPartLabels: Record<QuizPart, string> = {
@@ -102,6 +104,10 @@ function createSessionCode() {
   const code = Array.from(bytes, (byte) => byte.toString(36).padStart(2, '0')).join('').toUpperCase()
   sessionStorage.setItem('dezinformator-session', code)
   return code
+}
+
+function readKnowledgeComplete() {
+  return sessionStorage.getItem(knowledgeStorageKey) === 'true'
 }
 
 function readSavedState(): { stage: Stage; selection: SelectionState } {
@@ -416,6 +422,7 @@ function App() {
   const [debriefStep, setDebriefStep] = useState<DebriefStep>('points')
   const [highlightedPart, setHighlightedPart] = useState<ArticlePart | null>(null)
   const [quizState, setQuizState] = useState<QuizState>(createQuizState)
+  const [knowledgeComplete, setKnowledgeComplete] = useState(readKnowledgeComplete)
 
   const scenario = scenarios.find((item) => item.id === selection.scenarioId)
   const headline = scenario ? getChoice(scenario.headlines, selection.headlineId) : undefined
@@ -491,6 +498,12 @@ function App() {
     })
   }
 
+  const finishKnowledgeModule = () => {
+    sessionStorage.setItem(knowledgeStorageKey, 'true')
+    setKnowledgeComplete(true)
+    setStage('intro')
+  }
+
   const renderHeader = () => (
     <header className="app-header">
       <button className="brand" type="button" onClick={reset} aria-label="Wróć na początek">
@@ -501,6 +514,42 @@ function App() {
     </header>
   )
 
+  if (stage === 'knowledge-disinfo') {
+    return (
+      <div className="app-shell">
+        {renderHeader()}
+        <KnowledgeTheory kind="dezinformacja" onBack={() => setStage('intro')} onContinue={() => setStage('knowledge-disinfo-quiz')} />
+      </div>
+    )
+  }
+
+  if (stage === 'knowledge-disinfo-quiz') {
+    return (
+      <div className="app-shell">
+        {renderHeader()}
+        <KnowledgeMatchingExercise kind="dezinformacja" onBack={() => setStage('knowledge-disinfo')} onContinue={() => setStage('knowledge-influence')} />
+      </div>
+    )
+  }
+
+  if (stage === 'knowledge-influence') {
+    return (
+      <div className="app-shell">
+        {renderHeader()}
+        <KnowledgeTheory kind="wpływ" onBack={() => setStage('knowledge-disinfo')} onContinue={() => setStage('knowledge-influence-quiz')} />
+      </div>
+    )
+  }
+
+  if (stage === 'knowledge-influence-quiz') {
+    return (
+      <div className="app-shell">
+        {renderHeader()}
+        <KnowledgeMatchingExercise kind="wpływ" onBack={() => setStage('knowledge-influence')} onContinue={finishKnowledgeModule} />
+      </div>
+    )
+  }
+
   if (stage === 'intro') {
     return (
       <div className="app-shell">
@@ -510,10 +559,19 @@ function App() {
             <div className="intro__eyebrow"><Sparkles size={16} /> Interaktywna symulacja edukacyjna</div>
             <h1>Zobacz, jak powstaje <em>wiarygodnie brzmiąca</em> dezinformacja.</h1>
             <p>Wejdź do fikcyjnej redakcji, zbuduj krótki zmanipulowany news i rozłóż własne wybory na czynniki pierwsze.</p>
-            <button className="button button--primary button--large" type="button" onClick={() => setStage('scenario')}>
-              Rozpocznij symulację <ArrowRight size={19} />
-            </button>
-            <div className="intro__duration">około 6 minut • bez zapisywania danych</div>
+            <div className="intro__actions">
+              <button className="button button--primary button--large" type="button" disabled={!knowledgeComplete} onClick={() => setStage('scenario')}>
+                Rozpocznij symulację <ArrowRight size={19} />
+              </button>
+              <button className="button button--dark button--large" type="button" onClick={() => setStage('knowledge-disinfo')}>
+                <BookOpenCheck size={19} /> Poznaj techniki dezinformacji / wpływu społecznego
+              </button>
+            </div>
+            <div className={`intro__knowledge-status${knowledgeComplete ? ' intro__knowledge-status--complete' : ''}`} aria-live="polite">
+              {knowledgeComplete ? <CheckCircle2 size={17} /> : <LockKeyhole size={17} />}
+              <span>{knowledgeComplete ? 'Baza wiedzy ukończona — symulacja jest dostępna.' : 'Najpierw ukończ bazę wiedzy, aby odblokować symulację.'}</span>
+            </div>
+            <div className="intro__duration">część teoretyczna + symulacja • bez zapisywania danych osobowych</div>
           </section>
           <section className="intro__panel">
             <div className="intro__panel-number">12</div>

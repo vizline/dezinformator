@@ -3,6 +3,9 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import App from './App'
 import { amplifierChoices, evidenceChoices, scenarios, toolById } from './data'
+import { matchingExamples } from './knowledge'
+
+const unlockKnowledge = () => sessionStorage.setItem('dezinformator-knowledge-complete', 'true')
 
 describe('Dezinformator', () => {
   beforeEach(() => {
@@ -12,6 +15,7 @@ describe('Dezinformator', () => {
   afterEach(cleanup)
 
   it('prowadzi z ekranu otwarcia do wyboru sześciu scenariuszy', () => {
+    unlockKnowledge()
     render(<App />)
     fireEvent.click(screen.getByRole('button', { name: /rozpocznij symulację/i }))
     expect(screen.getByRole('heading', { name: /wybierz materiał bazowy/i })).toBeInTheDocument()
@@ -19,6 +23,7 @@ describe('Dezinformator', () => {
   })
 
   it('po wyborze scenariusza pokazuje pięć etapów budowania', () => {
+    unlockKnowledge()
     render(<App />)
     fireEvent.click(screen.getByRole('button', { name: /rozpocznij symulację/i }))
     fireEvent.click(screen.getByRole('button', { name: /przemówienie o wsparciu sąsiada/i }))
@@ -59,6 +64,7 @@ describe('Dezinformator', () => {
   })
 
   it('odblokowuje podgląd po spełnieniu warunku 3 + 1 i pokazuje debriefing', () => {
+    unlockKnowledge()
     render(<App />)
     fireEvent.click(screen.getByRole('button', { name: /rozpocznij symulację/i }))
     fireEvent.click(screen.getByRole('button', { name: /przemówienie o wsparciu sąsiada/i }))
@@ -135,5 +141,67 @@ describe('Dezinformator', () => {
     fireEvent.click(screen.getByRole('button', { name: /dalej: materiał źródłowy/i }))
     expect(screen.getByText(/co mówił materiał źródłowy/i)).toBeInTheDocument()
     expect(screen.getByText(/ćwiczenie ukończone/i)).toBeInTheDocument()
+  })
+
+  it('wymaga ukończenia teorii i dwóch ćwiczeń przed odblokowaniem symulacji', () => {
+    render(<App />)
+    expect(screen.getByRole('button', { name: /rozpocznij symulację/i })).toBeDisabled()
+    fireEvent.click(screen.getByRole('button', { name: /poznaj techniki dezinformacji/i }))
+
+    expect(screen.getByRole('heading', { name: /poznaj sześć sposobów zniekształcania informacji/i })).toBeInTheDocument()
+    expect(screen.getAllByText(/przykład w fake newsie/i)).toHaveLength(6)
+    fireEvent.click(screen.getByRole('button', { name: /przejdź do ćwiczenia/i }))
+
+    const assignByClick = (kind: 'dezinformacja' | 'wpływ', exampleIndex: number) => {
+      const example = matchingExamples[kind][exampleIndex]
+      const option = screen.getByRole('button', { name: new RegExp(`Przeciągnij lub wybierz: ${toolById[example.correctId].name}`, 'i') })
+      const target = screen.getByRole('button', { name: new RegExp(`Przykład ${exampleIndex + 1}:`, 'i') })
+      fireEvent.click(option)
+      fireEvent.click(target)
+    }
+
+    const firstExample = matchingExamples.dezinformacja[0]
+    const firstOption = screen.getByRole('button', { name: new RegExp(`Przeciągnij lub wybierz: ${toolById[firstExample.correctId].name}`, 'i') })
+    const firstTarget = screen.getByRole('button', { name: /Przykład 1:/i })
+    const transferred: Record<string, string> = {}
+    const dataTransfer = {
+      setData: (type: string, value: string) => { transferred[type] = value },
+      getData: (type: string) => transferred[type] ?? '',
+      effectAllowed: 'move',
+      dropEffect: 'move',
+    }
+    fireEvent.dragStart(firstOption, { dataTransfer })
+    fireEvent.dragOver(firstTarget, { dataTransfer })
+    fireEvent.drop(firstTarget, { dataTransfer })
+    for (let index = 1; index < 6; index += 1) assignByClick('dezinformacja', index)
+
+    const firstId = matchingExamples.dezinformacja[0].correctId
+    const secondId = matchingExamples.dezinformacja[1].correctId
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(`Przeciągnij lub wybierz: ${toolById[secondId].name}`, 'i') }))
+    fireEvent.click(screen.getByRole('button', { name: /Przykład 1:/i }))
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(`Przeciągnij lub wybierz: ${toolById[firstId].name}`, 'i') }))
+    fireEvent.click(screen.getByRole('button', { name: /Przykład 2:/i }))
+    fireEvent.click(screen.getByRole('button', { name: /^sprawdź$/i }))
+    expect(document.querySelectorAll('.matching-example--correct')).toHaveLength(4)
+    expect(document.querySelectorAll('.matching-example--wrong')).toHaveLength(2)
+    expect(screen.getByRole('button', { name: /^kontynuuj$/i })).toBeDisabled()
+
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(`Przeciągnij lub wybierz: ${toolById[firstId].name}`, 'i') }))
+    fireEvent.click(screen.getByRole('button', { name: /Przykład 1:/i }))
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(`Przeciągnij lub wybierz: ${toolById[secondId].name}`, 'i') }))
+    fireEvent.click(screen.getByRole('button', { name: /Przykład 2:/i }))
+    fireEvent.click(screen.getByRole('button', { name: /^sprawdź$/i }))
+    expect(document.querySelectorAll('.matching-example--correct')).toHaveLength(6)
+    fireEvent.click(screen.getByRole('button', { name: /^kontynuuj$/i }))
+
+    expect(screen.getByRole('heading', { name: /poznaj sześć mechanizmów, które skłaniają do reakcji/i })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /przejdź do ćwiczenia/i }))
+    for (let index = 0; index < 6; index += 1) assignByClick('wpływ', index)
+    fireEvent.click(screen.getByRole('button', { name: /^sprawdź$/i }))
+    expect(document.querySelectorAll('.matching-example--correct')).toHaveLength(6)
+    fireEvent.click(screen.getByRole('button', { name: /zakończ bazę wiedzy/i }))
+
+    expect(screen.getByText(/baza wiedzy ukończona — symulacja jest dostępna/i)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /rozpocznij symulację/i })).toBeEnabled()
   })
 })
