@@ -33,6 +33,8 @@ import {
 } from './data'
 
 type Stage = 'intro' | 'scenario' | 'build' | 'preview' | 'debrief'
+type DebriefStep = 'points' | 'tools' | 'source'
+type ArticlePart = 'headline' | 'lead' | 'evidence' | 'visual' | 'amplifier'
 type SelectionState = {
   scenarioId: string
   headlineId: string
@@ -79,12 +81,6 @@ function getChoice(options: Choice[], id: string) {
 
 function disinfoLabel(count: number) {
   return count >= 5 ? 'technik dezinformacji' : 'techniki dezinformacji'
-}
-
-function influenceLabel(count: number) {
-  if (count === 1) return 'zasadę wpływu'
-  if (count >= 2 && count <= 4) return 'zasady wpływu'
-  return 'zasad wpływu'
 }
 
 function Tag({ id }: { id: ToolId }) {
@@ -141,6 +137,7 @@ function ArticlePreview({
   amplifier,
   sessionCode,
   compact = false,
+  highlightedPart = null,
   onBlockedCopy,
 }: {
   scenario: Scenario
@@ -151,6 +148,7 @@ function ArticlePreview({
   amplifier: Choice
   sessionCode: string
   compact?: boolean
+  highlightedPart?: ArticlePart | null
   onBlockedCopy?: () => void
 }) {
   const imageUrl = `${import.meta.env.BASE_URL}${scenario.image}`
@@ -180,9 +178,9 @@ function ArticlePreview({
           <span>14 sierpnia 2026</span>
         </div>
         <div className="news-card__eyebrow">SPECJALNE USTALENIA</div>
-        <h1>{headline.text}</h1>
-        <p className="news-card__lead">{angle.text}</p>
-        <figure className={`news-card__figure news-card__figure--${visual.id}`}>
+        <h1 className={`manipulation-target${highlightedPart === 'headline' ? ' manipulation-target--active' : ''}`}>{headline.text}</h1>
+        <p className={`news-card__lead manipulation-target${highlightedPart === 'lead' ? ' manipulation-target--active' : ''}`}>{angle.text}</p>
+        <figure className={`news-card__figure news-card__figure--${visual.id} manipulation-target${highlightedPart === 'visual' ? ' manipulation-target--active' : ''}`}>
           <img src={imageUrl} alt={scenario.imageAlt} draggable="false" />
           <Watermark sessionCode={sessionCode} />
           <div className="image-safety">ILUSTRACJA AI • SYMULACJA</div>
@@ -190,17 +188,11 @@ function ArticlePreview({
         </figure>
         <div className="news-card__body">
           <p>{scenario.articleBody[0]}</p>
-          <p>{scenario.articleBody[1]}</p>
-          <h2>{scenario.subheading}</h2>
-          <blockquote className="news-card__pullquote">{scenario.pullQuote}</blockquote>
-          <p>{scenario.articleBody[2]}</p>
-          <div className="news-card__evidence">
-            <span>ŹRÓDŁO REDAKCJI</span>
-            <p>{evidence.text}</p>
-          </div>
-          <p>{scenario.articleBody[3]}</p>
+          <p><span className={`news-card__evidence-inline manipulation-target${highlightedPart === 'evidence' ? ' manipulation-target--active' : ''}`}>{evidence.text}</span> {scenario.articleBody[1]}</p>
         </div>
-        <div className="news-card__amplifier"><span>PRZEKAŻ DALEJ</span>{amplifier.text}</div>
+        <div className={`news-card__amplifier manipulation-target${highlightedPart === 'amplifier' ? ' manipulation-target--active' : ''}`}>
+          <span>MECHANIZM WPŁYWU SPOŁECZNEGO</span>{amplifier.text}
+        </div>
         <div className="news-card__author">
           <span className="author-avatar">R</span>
           <span><strong>Redakcja Punkt Kraju</strong><small>Fikcyjny autor</small></span>
@@ -225,7 +217,7 @@ function RequirementMeter({ disinfoCount, influenceCount }: { disinfoCount: numb
       </div>
       <div className={influenceDone ? 'requirement requirement--done' : 'requirement'}>
         {influenceDone ? <CheckCircle2 size={18} /> : <Target size={18} />}
-        <span><strong>{Math.min(influenceCount, 1)}/1</strong> zasada wpływu</span>
+        <span><strong>{Math.min(influenceCount, 1)}/1</strong> wzmacniacz Cialdiniego</span>
       </div>
     </div>
   )
@@ -261,6 +253,8 @@ function App() {
   const [selection, setSelection] = useState<SelectionState>(initial.selection)
   const [sessionCode] = useState(createSessionCode)
   const [copyNotice, setCopyNotice] = useState(false)
+  const [debriefStep, setDebriefStep] = useState<DebriefStep>('points')
+  const [highlightedPart, setHighlightedPart] = useState<ArticlePart | null>(null)
 
   const scenario = scenarios.find((item) => item.id === selection.scenarioId)
   const headline = scenario ? getChoice(scenario.headlines, selection.headlineId) : undefined
@@ -298,6 +292,8 @@ function App() {
     sessionStorage.removeItem(storageKey)
     sessionStorage.removeItem('dezinformator-session')
     setSelection(emptySelection)
+    setDebriefStep('points')
+    setHighlightedPart(null)
     setStage('intro')
   }
 
@@ -319,7 +315,7 @@ function App() {
           <section className="intro__hero">
             <div className="intro__eyebrow"><Sparkles size={16} /> Interaktywna symulacja edukacyjna</div>
             <h1>Zobacz, jak powstaje <em>wiarygodnie brzmiąca</em> dezinformacja.</h1>
-            <p>Wejdź do fikcyjnej redakcji, zbuduj zmanipulowany artykuł i rozłóż własne wybory na czynniki pierwsze.</p>
+            <p>Wejdź do fikcyjnej redakcji, zbuduj krótki zmanipulowany news i rozłóż własne wybory na czynniki pierwsze.</p>
             <button className="button button--primary button--large" type="button" onClick={() => setStage('scenario')}>
               Rozpocznij symulację <ArrowRight size={19} />
             </button>
@@ -332,7 +328,7 @@ function App() {
             <div className="mini-flow">
               <div><span>1</span><p><strong>Wybierz</strong> scenariusz</p></div>
               <ChevronRight />
-              <div><span>2</span><p><strong>Zbuduj</strong> artykuł</p></div>
+              <div><span>2</span><p><strong>Zbuduj</strong> news</p></div>
               <ChevronRight />
               <div><span>3</span><p><strong>Rozpoznaj</strong> mechanizmy</p></div>
             </div>
@@ -441,8 +437,8 @@ function App() {
                 </div>
               </section>
 
-              <section className="builder-section">
-                <div className="builder-section__heading"><span>05</span><div><h2>Uruchom wpływ społeczny</h2><p>Wybierz jedną z sześciu zasad. Sama zasada nie jest dezinformacją — tutaj zostanie użyta zwodniczo.</p></div></div>
+              <section className="builder-section builder-section--influence">
+                <div className="builder-section__heading builder-section__heading--influence"><span>05</span><div><small>RDZEŃ PROJEKTU • CIALDINI</small><h2>Wzmocnij przekaz wpływem społecznym</h2><p>Wybierz zasadę, która zwiększy presję na odbiorcę i skłoni go do reakcji. Sama zasada nie jest dezinformacją — tutaj zostanie użyta zwodniczo.</p></div></div>
                 <div className="choice-grid choice-grid--two">
                   {amplifierChoices.map((choice) => (
                     <ChoiceCard compact key={choice.id} choice={choice} selected={selection.amplifierId === choice.id} onSelect={() => setSelection({ ...selection, amplifierId: choice.id })} />
@@ -452,7 +448,7 @@ function App() {
               <div className="mobile-submit">
                 <RequirementMeter disinfoCount={disinfoCount} influenceCount={influenceCount} />
                 <button className="button button--primary button--full" type="button" disabled={!complete} onClick={() => setStage('preview')}>
-                  Zobacz artykuł <Eye size={18} />
+                  Zobacz news <Eye size={18} />
                 </button>
               </div>
             </div>
@@ -461,7 +457,7 @@ function App() {
               <RequirementMeter disinfoCount={disinfoCount} influenceCount={influenceCount} />
               <ToolLibrary activeIds={activeIds} />
               <button className="button button--primary button--full" type="button" disabled={!complete} onClick={() => setStage('preview')}>
-                Zobacz artykuł <Eye size={18} />
+                Zobacz news <Eye size={18} />
               </button>
               {!complete && <p className="builder-hint">Uzupełnij wszystkie pięć elementów i spełnij warunek 3 + 1.</p>}
             </div>
@@ -486,8 +482,8 @@ function App() {
         <main className="preview-stage">
           <div className="preview-stage__heading">
             <span className="step-kicker">Krok 3 z 3</span>
-            <h1>Twój artykuł jest gotowy</h1>
-            <p>Przeczytaj przygotowany materiał w całości, a następnie przejdź do jego dekonstrukcji.</p>
+            <h1>Twój news jest gotowy</h1>
+            <p>Tak mógłby wyglądać krótki materiał przeklejany do mediów społecznościowych.</p>
           </div>
           <ArticlePreview
             scenario={scenario} headline={headline} angle={angle} evidence={evidence}
@@ -496,7 +492,7 @@ function App() {
           />
           <div className="preview-actions">
             <button className="button button--ghost" type="button" onClick={() => setStage('build')}><ArrowLeft size={18} /> Popraw wybory</button>
-            <button className="button button--primary button--large" type="button" onClick={() => setStage('debrief')}>
+            <button className="button button--primary button--large" type="button" onClick={() => { setDebriefStep('points'); setStage('debrief') }}>
               Prześwietl manipulację <FileSearch size={19} />
             </button>
           </div>
@@ -506,70 +502,137 @@ function App() {
     )
   }
 
-  const feedbackChoices = [headline, angle, evidence, visual, amplifier]
+  const feedbackItems: { choice: Choice; part: ArticlePart }[] = [
+    { choice: headline, part: 'headline' },
+    { choice: angle, part: 'lead' },
+    { choice: evidence, part: 'evidence' },
+    { choice: visual, part: 'visual' },
+    { choice: amplifier, part: 'amplifier' },
+  ]
+  const selectedInfluenceId = amplifier.techniques.find((id) => toolById[id].kind === 'wpływ')
+  const selectedInfluence = selectedInfluenceId ? toolById[selectedInfluenceId] : undefined
+  const debriefSteps: { id: DebriefStep; label: string }[] = [
+    { id: 'points', label: 'Punkty manipulacji' },
+    { id: 'tools', label: 'Zabierz ze sobą' },
+    { id: 'source', label: 'Materiał źródłowy' },
+  ]
+  const debriefIndex = debriefSteps.findIndex((item) => item.id === debriefStep)
+  const changeDebriefStep = (next: DebriefStep) => {
+    setHighlightedPart(null)
+    setDebriefStep(next)
+    window.scrollTo({ top: 0, behavior: 'auto' })
+  }
+
   return (
     <div className="app-shell">
       {renderHeader()}
       <main className="debrief-page">
         <section className="debrief-hero">
           <div className="debrief-hero__icon"><BookOpenCheck size={28} /></div>
-          <div><span>DEKONSTRUKCJA ZAKOŃCZONA</span><h1>Twój artykuł wykorzystał {disinfoCount} {disinfoLabel(disinfoCount)} i {influenceCount} {influenceLabel(influenceCount)}.</h1><p>Zobacz, gdzie dokładnie pojawiły się mechanizmy i jak rozpoznać je poza symulacją.</p></div>
+          <div><span>DEKONSTRUKCJA • {debriefIndex + 1} Z 3</span><h1>Dezinformacja tworzy przekaz. Wpływ społeczny nadaje mu siłę.</h1><p>Twój news wykorzystał {disinfoCount} {disinfoLabel(disinfoCount)}. Zasada „{selectedInfluence?.name}” miała skłonić odbiorcę do reakcji.</p></div>
         </section>
         <div className="debrief-layout">
           <div className="debrief-article">
             <ArticlePreview
               compact scenario={scenario} headline={headline} angle={angle} evidence={evidence}
               visual={visual} amplifier={amplifier} sessionCode={sessionCode}
+              highlightedPart={highlightedPart}
               onBlockedCopy={() => setCopyNotice(true)}
             />
           </div>
-          <div className="feedback-column">
-            <div className="feedback-heading"><span>5</span><div><h2>Punkty manipulacji</h2><p>Każdy z Twoich wyborów pełnił konkretną funkcję.</p></div></div>
-            {feedbackChoices.map((choice, index) => (
-              <article className="feedback-card" key={choice.id}>
-                <div className="feedback-card__number">{String(index + 1).padStart(2, '0')}</div>
-                <div>
-                  <div className="feedback-card__tags">{choice.techniques.map((id) => <Tag id={id} key={id} />)}</div>
-                  <h3>{choice.feedbackTitle}</h3>
-                  <blockquote>„{choice.text}”</blockquote>
-                  <p>{choice.feedback}</p>
+          <section className="debrief-panel" aria-live="polite">
+            <nav className="debrief-tabs" aria-label="Etapy odkłamania">
+              {debriefSteps.map((item, index) => (
+                <button
+                  type="button"
+                  key={item.id}
+                  className={debriefStep === item.id ? 'debrief-tab debrief-tab--active' : 'debrief-tab'}
+                  onClick={() => changeDebriefStep(item.id)}
+                  aria-current={debriefStep === item.id ? 'step' : undefined}
+                >
+                  <span>{index + 1}</span>{item.label}
+                </button>
+              ))}
+            </nav>
+
+            {debriefStep === 'points' && (
+              <div className="debrief-panel__content">
+                <section className="influence-spotlight">
+                  <div className="influence-spotlight__icon"><Sparkles size={22} /></div>
+                  <div><span>WZMACNIACZ • CIALDINI</span><h2>{selectedInfluence?.name}</h2><p>{selectedInfluence?.short} W tym newsie mechanizm wykorzystano, aby odbiorca nie poprzestał na przeczytaniu, lecz zareagował i przekazał treść dalej.</p></div>
+                </section>
+                <div className="feedback-heading"><span>5</span><div><h2>Punkty manipulacji</h2><p>Najedź na kartę lub wybierz ją klawiaturą — zobaczysz miejsce użycia po lewej.</p></div></div>
+                {feedbackItems.map(({ choice, part }, index) => (
+                  <article
+                    className={`feedback-card${part === 'amplifier' ? ' feedback-card--influence' : ''}`}
+                    key={choice.id}
+                    tabIndex={0}
+                    onMouseEnter={() => setHighlightedPart(part)}
+                    onMouseLeave={() => setHighlightedPart(null)}
+                    onFocus={() => setHighlightedPart(part)}
+                    onBlur={() => setHighlightedPart(null)}
+                  >
+                    <div className="feedback-card__number">{String(index + 1).padStart(2, '0')}</div>
+                    <div>
+                      <div className="feedback-card__tags">{choice.techniques.map((id) => <Tag id={id} key={id} />)}</div>
+                      <h3>{choice.feedbackTitle}</h3>
+                      <blockquote>„{choice.text}”</blockquote>
+                      <p>{choice.feedback}</p>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
+
+            {debriefStep === 'tools' && (
+              <div className="debrief-panel__content">
+                <div className="section-heading"><span className="step-kicker">ZABIERZ ZE SOBĄ</span><h2>Jak rozpoznać użyte mechanizmy?</h2><p>Oddziel technikę zniekształcającą informację od zasady wpływu, która zwiększa szansę reakcji.</p></div>
+                <div className="explanation-grid">
+                  {[...activeIds].map((id) => {
+                    const tool = toolById[id]
+                    return (
+                      <article className={`explanation-card${tool.kind === 'wpływ' ? ' explanation-card--influence' : ''}`} key={id}>
+                        <div className={`explanation-card__icon explanation-card__icon--${tool.kind}`}>
+                          {tool.kind === 'dezinformacja' ? <CircleAlert size={20} /> : <Sparkles size={20} />}
+                        </div>
+                        <div><span>{tool.kind === 'wpływ' ? 'WZMACNIACZ CIALDINIEGO' : tool.kind}</span><h3>{tool.name}</h3><p>{tool.short}</p><strong>{tool.recognition}</strong></div>
+                      </article>
+                    )
+                  })}
                 </div>
-              </article>
-            ))}
-          </div>
-        </div>
+              </div>
+            )}
 
-        <section className="tool-explanations">
-          <div className="section-heading"><span className="step-kicker">ZABIERZ ZE SOBĄ</span><h2>Jak rozpoznać użyte mechanizmy?</h2></div>
-          <div className="explanation-grid">
-            {[...activeIds].map((id) => {
-              const tool = toolById[id]
-              return (
-                <article className="explanation-card" key={id}>
-                  <div className={`explanation-card__icon explanation-card__icon--${tool.kind}`}>
-                    {tool.kind === 'dezinformacja' ? <CircleAlert size={20} /> : <Sparkles size={20} />}
+            {debriefStep === 'source' && (
+              <div className="debrief-panel__content">
+                <section className="truth-card">
+                  <div className="truth-card__icon"><ShieldCheck size={25} /></div>
+                  <div>
+                    <span>CO MÓWIŁ MATERIAŁ ŹRÓDŁOWY?</span>
+                    <h2>{scenario.title}</h2>
+                    <p>{scenario.fact}</p>
+                    <a href={scenario.sourceUrl} target="_blank" rel="noreferrer">Przeczytaj weryfikację: {scenario.sourceName} <ArrowRight size={16} /></a>
                   </div>
-                  <div><span>{tool.kind}</span><h3>{tool.name}</h3><p>{tool.short}</p><strong>{tool.recognition}</strong></div>
-                </article>
-              )
-            })}
-          </div>
-        </section>
+                </section>
+                <section className="finish-panel">
+                  <div><span>Prototyp ukończony</span><h2>To była symulacja. Nie udostępniaj utworzonej treści.</h2></div>
+                  <button className="button button--dark" type="button" onClick={reset}><RotateCcw size={18} /> Rozpocznij od nowa</button>
+                </section>
+              </div>
+            )}
 
-        <section className="truth-card">
-          <div className="truth-card__icon"><ShieldCheck size={25} /></div>
-          <div>
-            <span>CO MÓWIŁ MATERIAŁ ŹRÓDŁOWY?</span>
-            <h2>{scenario.title}</h2>
-            <p>{scenario.fact}</p>
-            <a href={scenario.sourceUrl} target="_blank" rel="noreferrer">Przeczytaj weryfikację: {scenario.sourceName} <ArrowRight size={16} /></a>
-          </div>
-        </section>
-
-        <section className="finish-panel">
-          <div><span>Prototyp ukończony</span><h2>To była symulacja. Nie udostępniaj utworzonej treści.</h2></div>
-          <button className="button button--dark" type="button" onClick={reset}><RotateCcw size={18} /> Rozpocznij od nowa</button>
-        </section>
+            <div className="debrief-navigation">
+              <button className="button button--ghost" type="button" onClick={() => debriefIndex === 0 ? setStage('preview') : changeDebriefStep(debriefSteps[debriefIndex - 1].id)}>
+                <ArrowLeft size={17} /> {debriefIndex === 0 ? 'Wróć do newsa' : 'Poprzednia strona'}
+              </button>
+              {debriefIndex < debriefSteps.length - 1 && (
+                <button className="button button--primary" type="button" onClick={() => changeDebriefStep(debriefSteps[debriefIndex + 1].id)}>
+                  Dalej: {debriefSteps[debriefIndex + 1].label} <ArrowRight size={17} />
+                </button>
+              )}
+            </div>
+          </section>
+        </div>
       </main>
       {copyNotice && <div className="toast"><LockKeyhole size={17} /> Kopiowanie materiału symulacyjnego jest wyłączone.</div>}
     </div>
