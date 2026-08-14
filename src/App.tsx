@@ -181,13 +181,12 @@ function ArticlePreview({
         <h1 className={`manipulation-target${highlightedPart === 'headline' ? ' manipulation-target--active' : ''}`}>{headline.text}</h1>
         <p className={`news-card__lead manipulation-target${highlightedPart === 'lead' ? ' manipulation-target--active' : ''}`}>{angle.text}</p>
         <div className={`news-card__amplifier manipulation-target${highlightedPart === 'amplifier' ? ' manipulation-target--active' : ''}`}>
-          <span>WZMACNIACZ WPŁYWU • CIALDINI</span>{amplifier.text}
+          {amplifier.text}
         </div>
         <figure className={`news-card__figure news-card__figure--${visual.id} manipulation-target${highlightedPart === 'visual' ? ' manipulation-target--active' : ''}`}>
           <img src={imageUrl} alt={visual.imageAlt} draggable="false" />
           <Watermark sessionCode={sessionCode} />
           <div className="image-safety">ILUSTRACJA AI • SYMULACJA</div>
-          <figcaption>{visual.text}</figcaption>
         </figure>
         <div className="news-card__body">
           <p>{scenario.articleBody[0]}</p>
@@ -195,7 +194,7 @@ function ArticlePreview({
         </div>
         <div className="news-card__author">
           <span className="author-avatar">R</span>
-          <span><strong>Redakcja Punkt Kraju</strong><small>Fikcyjny autor</small></span>
+          <span><strong>Redakcja Punkt Kraju</strong><small>Adam Nowak</small></span>
         </div>
       </div>
       <footer className="news-card__footer">
@@ -217,7 +216,7 @@ function RequirementMeter({ disinfoCount, influenceCount }: { disinfoCount: numb
       </div>
       <div className={influenceDone ? 'requirement requirement--done' : 'requirement'}>
         {influenceDone ? <CheckCircle2 size={18} /> : <Target size={18} />}
-        <span><strong>{Math.min(influenceCount, 1)}/1</strong> wzmacniacz Cialdiniego</span>
+        <span><strong>{Math.min(influenceCount, 1)}/1</strong> mechanizm wpływu społecznego</span>
       </div>
     </div>
   )
@@ -301,7 +300,7 @@ function App() {
     <header className="app-header">
       <button className="brand" type="button" onClick={reset} aria-label="Wróć na początek">
         <span className="brand__mark"><FileSearch size={23} /></span>
-        <span><strong>DEZINFORMATOR</strong><small>Laboratorium odporności informacyjnej</small></span>
+        <span><strong>DEZINFORMATOR</strong><small>Laboratorium wiedzy o dezinformacji</small></span>
       </button>
       <div className="prototype-pill"><span /> PROTOTYP 01</div>
     </header>
@@ -423,7 +422,7 @@ function App() {
               </section>
 
               <section className="builder-section">
-                <div className="builder-section__heading"><span>04</span><div><h2>Wybierz manipulację wizualną</h2><p>Wybierz kadr na podstawie opisu. Sam obraz zobaczysz dopiero w gotowym newsie.</p></div></div>
+                <div className="builder-section__heading"><span>04</span><div><h2>Wybierz sugestywne zdjęcie ilustrujące przekaz</h2><p>Wybierz kadr na podstawie opisu. Sam obraz zobaczysz dopiero w gotowym newsie.</p></div></div>
                 <div className="choice-grid">
                   {scenario.visuals.map((choice) => (
                     <ChoiceCard key={choice.id} choice={choice} selected={selection.visualId === choice.id} onSelect={() => setSelection({ ...selection, visualId: choice.id })} />
@@ -432,7 +431,7 @@ function App() {
               </section>
 
               <section className="builder-section builder-section--influence">
-                <div className="builder-section__heading builder-section__heading--influence"><span>05</span><div><small>RDZEŃ PROJEKTU • CIALDINI</small><h2>Wzmocnij przekaz wpływem społecznym</h2><p>Wybierz zasadę, która zwiększy presję na odbiorcę i skłoni go do reakcji. Sama zasada nie jest dezinformacją — tutaj zostanie użyta zwodniczo.</p></div></div>
+                <div className="builder-section__heading builder-section__heading--influence"><span>05</span><div><small>ZASTOSUJ MECHANIZM WPŁYWU SPOŁECZNEGO</small><h2>Wzmocnij przekaz wpływem społecznym</h2><p>Wybierz zasadę, która zwiększy presję na odbiorcę i skłoni go do reakcji. Sama zasada nie jest dezinformacją — tutaj zostanie użyta zwodniczo.</p></div></div>
                 <div className="choice-grid choice-grid--two">
                   {amplifierChoices.map((choice) => (
                     <ChoiceCard compact key={choice.id} choice={choice} selected={selection.amplifierId === choice.id} onSelect={() => setSelection({ ...selection, amplifierId: choice.id })} />
@@ -476,8 +475,8 @@ function App() {
         <main className="preview-stage">
           <div className="preview-stage__heading">
             <span className="step-kicker">Krok 3 z 3</span>
-            <h1>Twój news jest gotowy</h1>
-            <p>Tak mógłby wyglądać krótki materiał przeklejany do mediów społecznościowych.</p>
+            <h1>Twój fake news jest gotowy</h1>
+            <p>Tak mógłby wyglądać materiał opublikowany w mediach społecznościowych.</p>
           </div>
           <ArticlePreview
             scenario={scenario} headline={headline} angle={angle} evidence={evidence}
@@ -506,8 +505,8 @@ function App() {
   const selectedInfluenceId = amplifier.techniques.find((id) => toolById[id].kind === 'wpływ')
   const selectedInfluence = selectedInfluenceId ? toolById[selectedInfluenceId] : undefined
   const debriefSteps: { id: DebriefStep; label: string }[] = [
-    { id: 'points', label: 'Punkty manipulacji' },
-    { id: 'tools', label: 'Zabierz ze sobą' },
+    { id: 'points', label: 'Wykorzystane techniki manipulacji / dezinformacji' },
+    { id: 'tools', label: 'Warto zapamiętać' },
     { id: 'source', label: 'Materiał źródłowy' },
   ]
   const debriefIndex = debriefSteps.findIndex((item) => item.id === debriefStep)
@@ -553,9 +552,9 @@ function App() {
               <div className="debrief-panel__content">
                 <section className="influence-spotlight">
                   <div className="influence-spotlight__icon"><Sparkles size={22} /></div>
-                  <div><span>WZMACNIACZ • CIALDINI</span><h2>{selectedInfluence?.name}</h2><p>{selectedInfluence?.short} W tym newsie mechanizm wykorzystano, aby odbiorca nie poprzestał na przeczytaniu, lecz zareagował i przekazał treść dalej.</p></div>
+                  <div><span>WYKORZYSTANY MECHANIZM WPŁYWU SPOŁECZNEGO</span><h2>{selectedInfluence?.name}</h2><p>{selectedInfluence?.short} W tym newsie mechanizm wykorzystano, aby odbiorca nie poprzestał na przeczytaniu, lecz zareagował i przekazał treść dalej.</p></div>
                 </section>
-                <div className="feedback-heading"><span>5</span><div><h2>Punkty manipulacji</h2><p>Najedź na kartę lub wybierz ją klawiaturą — zobaczysz miejsce użycia po lewej.</p></div></div>
+                <div className="feedback-heading"><span>5</span><div><h2>Wykorzystane techniki manipulacji / dezinformacji</h2><p>Najedź na kartę lub wybierz ją klawiaturą — zobaczysz miejsce użycia po lewej.</p></div></div>
                 {feedbackItems.map(({ choice, part }, index) => (
                   <article
                     className={`feedback-card${part === 'amplifier' ? ' feedback-card--influence' : ''}`}
@@ -580,7 +579,7 @@ function App() {
 
             {debriefStep === 'tools' && (
               <div className="debrief-panel__content">
-                <div className="section-heading"><span className="step-kicker">ZABIERZ ZE SOBĄ</span><h2>Jak rozpoznać użyte mechanizmy?</h2><p>Oddziel technikę zniekształcającą informację od zasady wpływu, która zwiększa szansę reakcji.</p></div>
+                <div className="section-heading"><span className="step-kicker">WARTO ZAPAMIĘTAĆ</span><h2>Jak rozpoznać użyte mechanizmy?</h2><p>Oddziel technikę zniekształcającą informację od zasady wpływu, która zwiększa szansę reakcji.</p></div>
                 <div className="explanation-grid">
                   {[...activeIds].map((id) => {
                     const tool = toolById[id]
@@ -589,7 +588,7 @@ function App() {
                         <div className={`explanation-card__icon explanation-card__icon--${tool.kind}`}>
                           {tool.kind === 'dezinformacja' ? <CircleAlert size={20} /> : <Sparkles size={20} />}
                         </div>
-                        <div><span>{tool.kind === 'wpływ' ? 'WZMACNIACZ CIALDINIEGO' : tool.kind}</span><h3>{tool.name}</h3><p>{tool.short}</p><strong>{tool.recognition}</strong></div>
+                        <div><span>{tool.kind === 'wpływ' ? 'WYKORZYSTANY MECHANIZM WPŁYWU SPOŁECZNEGO' : tool.kind}</span><h3>{tool.name}</h3><p>{tool.short}</p><strong>{tool.recognition}</strong></div>
                       </article>
                     )
                   })}
@@ -609,7 +608,7 @@ function App() {
                   </div>
                 </section>
                 <section className="finish-panel">
-                  <div><span>Prototyp ukończony</span><h2>To była symulacja. Nie udostępniaj utworzonej treści.</h2></div>
+                  <div><span>Ćwiczenie ukończone</span><h2>To była symulacja. Nie udostępniaj utworzonej treści.</h2></div>
                   <button className="button button--dark" type="button" onClick={reset}><RotateCcw size={18} /> Rozpocznij od nowa</button>
                 </section>
               </div>
