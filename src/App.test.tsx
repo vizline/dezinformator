@@ -1,8 +1,8 @@
 import '@testing-library/jest-dom/vitest'
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import App from './App'
-import { scenarios } from './data'
+import { amplifierChoices, evidenceChoices, scenarios, toolById } from './data'
 
 describe('Dezinformator', () => {
   beforeEach(() => {
@@ -45,6 +45,19 @@ describe('Dezinformator', () => {
     })
   })
 
+  it('każdy fragment quizu ma co najmniej jedną odpowiedź w odpowiednim zestawie sześciu mechanizmów', () => {
+    const disinformationChoices = [
+      ...scenarios.flatMap((scenario) => [...scenario.headlines, ...scenario.angles]),
+      ...evidenceChoices,
+    ]
+    disinformationChoices.forEach((choice) => {
+      expect(choice.techniques.some((id) => toolById[id].kind === 'dezinformacja')).toBe(true)
+    })
+    amplifierChoices.forEach((choice) => {
+      expect(choice.techniques.some((id) => toolById[id].kind === 'wpływ')).toBe(true)
+    })
+  })
+
   it('odblokowuje podgląd po spełnieniu warunku 3 + 1 i pokazuje debriefing', () => {
     render(<App />)
     fireEvent.click(screen.getByRole('button', { name: /rozpocznij symulację/i }))
@@ -74,15 +87,48 @@ describe('Dezinformator', () => {
     fireEvent.click(screen.getByRole('button', { name: /prześwietl manipulację/i }))
     expect(screen.getByText(/dekonstrukcja • 1 z 3/i)).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: /dezinformacja tworzy przekaz/i })).toBeInTheDocument()
-    expect(screen.getAllByText(/wykorzystany mechanizm wpływu społecznego/i).length).toBeGreaterThan(0)
+    expect(screen.getAllByRole('checkbox')).toHaveLength(24)
+    expect(screen.queryByText(/zasada „niedostępność” miała skłonić/i)).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /dalej: warto zapamiętać/i })).toBeDisabled()
 
-    const headlineFeedback = screen.getByRole('heading', { name: /alarmistyczna reinterpretacja/i }).closest('article')
+    const headlineFeedback = screen.getByRole('heading', { name: /^Nagłówek$/i }).closest('article')
     const fakeHeadline = screen.getByRole('heading', { name: /PILNE: Głowa państwa przyznaje/i })
     expect(headlineFeedback).not.toBeNull()
     fireEvent.mouseEnter(headlineFeedback!)
     expect(fakeHeadline).toHaveClass('manipulation-target--active')
     fireEvent.mouseLeave(headlineFeedback!)
     expect(fakeHeadline).not.toHaveClass('manipulation-target--active')
+
+    const wrongHeadlineAnswer = within(headlineFeedback!).getByRole('checkbox', { name: /dowód anegdotyczny/i })
+    fireEvent.click(wrongHeadlineAnswer)
+    fireEvent.click(within(headlineFeedback!).getByRole('button', { name: /sprawdź/i }))
+    expect(within(headlineFeedback!).getByText(/te odpowiedzi nie opisują głównego zabiegu/i)).toBeInTheDocument()
+    expect(within(headlineFeedback!).getByText(/pojedynczą historią lub relacją/i)).toBeInTheDocument()
+
+    fireEvent.click(wrongHeadlineAnswer)
+    fireEvent.click(within(headlineFeedback!).getByRole('checkbox', { name: /clickbait/i }))
+    fireEvent.click(within(headlineFeedback!).getByRole('button', { name: /sprawdź/i }))
+    expect(within(headlineFeedback!).getByText(/dobrze! trafnie rozpoznajesz/i)).toBeInTheDocument()
+    expect(within(headlineFeedback!).getByText(/w tym fragmencie wykorzystano również/i)).toBeInTheDocument()
+    expect(within(headlineFeedback!).getAllByText(/język emocjonalny/i).length).toBeGreaterThan(1)
+
+    const leadQuiz = screen.getByRole('heading', { name: /^Lead$/i }).closest('article')!
+    fireEvent.click(within(leadQuiz).getByRole('checkbox', { name: /cherry picking/i }))
+    fireEvent.click(within(leadQuiz).getByRole('button', { name: /sprawdź/i }))
+
+    const evidenceQuiz = screen.getByRole('heading', { name: /pozorny „dowód”/i }).closest('article')!
+    fireEvent.click(within(evidenceQuiz).getByRole('checkbox', { name: /podszywanie/i }))
+    fireEvent.click(within(evidenceQuiz).getByRole('button', { name: /sprawdź/i }))
+
+    const influenceQuiz = screen.getByRole('heading', { name: /mechanizm wpływu społecznego/i }).closest('article')!
+    expect(within(influenceQuiz).getAllByRole('checkbox')).toHaveLength(6)
+    fireEvent.click(within(influenceQuiz).getByRole('checkbox', { name: /niedostępność/i }))
+    fireEvent.click(within(influenceQuiz).getByRole('button', { name: /sprawdź/i }))
+
+    const visualAnalysis = screen.getByRole('heading', { name: /najgorsza klatka zastępuje całe wystąpienie/i }).closest('article')!
+    expect(within(visualAnalysis).queryByRole('checkbox')).not.toBeInTheDocument()
+    expect(screen.getByText(/świetnie — możesz przejść do części „warto zapamiętać”/i)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /dalej: warto zapamiętać/i })).toBeEnabled()
 
     fireEvent.click(screen.getByRole('button', { name: /dalej: warto zapamiętać/i }))
     expect(screen.getByRole('heading', { name: /jak rozpoznać użyte mechanizmy/i })).toBeInTheDocument()

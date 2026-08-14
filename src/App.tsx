@@ -35,6 +35,13 @@ import {
 type Stage = 'intro' | 'scenario' | 'build' | 'preview' | 'debrief'
 type DebriefStep = 'points' | 'tools' | 'source'
 type ArticlePart = 'headline' | 'lead' | 'evidence' | 'visual' | 'amplifier'
+type QuizPart = Exclude<ArticlePart, 'visual'>
+type QuizEntry = {
+  selected: ToolId[]
+  submitted: ToolId[] | null
+  solved: boolean
+}
+type QuizState = Record<QuizPart, QuizEntry>
 type SelectionState = {
   scenarioId: string
   headlineId: string
@@ -54,6 +61,38 @@ const emptySelection: SelectionState = {
 }
 
 const storageKey = 'dezinformator-prototype-v1'
+const quizParts: QuizPart[] = ['headline', 'lead', 'evidence', 'amplifier']
+
+const quizPartLabels: Record<QuizPart, string> = {
+  headline: 'Nagłówek',
+  lead: 'Lead',
+  evidence: 'Pozorny „dowód”',
+  amplifier: 'Mechanizm wpływu społecznego',
+}
+
+const absenceReasons: Record<ToolId, string> = {
+  clickbait: 'Ten zabieg dotyczy sensacyjnego nagłówka obiecującego więcej, niż daje treść. W analizowanym fragmencie nie na tym opiera się manipulacja.',
+  emocje: 'Język emocjonalny wywołuje przede wszystkim strach, gniew lub oburzenie. Tutaj główny zabieg działa inaczej i nie polega na samej intensywności emocji.',
+  podszywanie: 'Podszywanie wymaga fałszywej tożsamości, konta albo nieistniejącej afiliacji. W tym fragmencie taki zabieg nie występuje.',
+  'cherry-picking': 'Cherry picking wybiera wygodny fakt lub cytat i usuwa potrzebny kontekst. Ten fragment nie manipuluje przez taki selektywny wybór.',
+  'falszywa-przyczyna': 'Fałszywa przyczyna łączy dwa zdarzenia bez dowodu związku przyczynowego. Tutaj nie zbudowano takiego nieuprawnionego ciągu przyczyn i skutków.',
+  anegdota: 'Dowód anegdotyczny zastępuje dane pojedynczą historią lub relacją. W tym fragmencie nie użyto osobistego przypadku jako dowodu ogólnej tezy.',
+  wzajemnosc: 'Wzajemność tworzy poczucie długu po otrzymaniu przysługi. Tutaj odbiorca nie dostał niczego, za co miałby się odwdzięczyć.',
+  konsekwencja: 'Zaangażowanie i konsekwencja wiążą reakcję z wcześniejszą deklaracją lub tożsamością odbiorcy. Ten fragment nie stawia takiego testu konsekwencji.',
+  'dowod-spoleczny': 'Społeczny dowód słuszności odwołuje się do zachowania lub opinii wielu osób. Tutaj popularność przekazu nie jest argumentem.',
+  lubienie: 'Lubienie i sympatia wykorzystują bliskość, podobieństwo lub osobistą więź z nadawcą. W tym fragmencie taka relacja nie jest źródłem nacisku.',
+  autorytet: 'Autorytet wykorzystuje tytuł, urząd lub prestiż jako substytut dowodu. Tutaj odbiorca nie jest przekonywany statusem eksperta lub instytucji.',
+  niedostepnosc: 'Niedostępność tworzy presję ograniczonego czasu lub dostępu. W tym fragmencie nie ma groźby, że informacja zaraz zniknie albo stanie się nieosiągalna.',
+}
+
+function createQuizState(): QuizState {
+  return {
+    headline: { selected: [], submitted: null, solved: false },
+    lead: { selected: [], submitted: null, solved: false },
+    evidence: { selected: [], submitted: null, solved: false },
+    amplifier: { selected: [], submitted: null, solved: false },
+  }
+}
 
 function createSessionCode() {
   const cached = sessionStorage.getItem('dezinformator-session')
@@ -86,6 +125,128 @@ function disinfoLabel(count: number) {
 function Tag({ id }: { id: ToolId }) {
   const tool = toolById[id]
   return <span className={`tag tag--${tool.kind}`}>{tool.name}</span>
+}
+
+function WrongAnswerExplanation({ id }: { id: ToolId }) {
+  const tool = toolById[id]
+  return (
+    <div className="quiz-feedback__definition quiz-feedback__definition--wrong">
+      <strong>{tool.name}</strong>
+      <p>{tool.short} {absenceReasons[id]}</p>
+      <small>Sygnał tej techniki: {tool.recognition}</small>
+    </div>
+  )
+}
+
+function MechanismQuizCard({
+  choice,
+  part,
+  number,
+  kind,
+  state,
+  onToggle,
+  onCheck,
+  onHighlight,
+}: {
+  choice: Choice
+  part: QuizPart
+  number: number
+  kind: 'dezinformacja' | 'wpływ'
+  state: QuizEntry
+  onToggle: (id: ToolId) => void
+  onCheck: () => void
+  onHighlight: (part: ArticlePart | null) => void
+}) {
+  const options = tools.filter((tool) => tool.kind === kind)
+  const correctIds = choice.techniques.filter((id) => toolById[id].kind === kind)
+  const submitted = state.submitted
+  const correctSelected = submitted?.filter((id) => correctIds.includes(id)) ?? []
+  const wrongSelected = submitted?.filter((id) => !correctIds.includes(id)) ?? []
+  const missedCorrect = submitted ? correctIds.filter((id) => !submitted.includes(id)) : []
+  const success = correctSelected.length > 0
+  const question = kind === 'wpływ'
+    ? 'Który mechanizm wpływu społecznego wykorzystano w tym fragmencie?'
+    : 'Które techniki manipulacji lub dezinformacji wykorzystano w tym fragmencie?'
+
+  return (
+    <article
+      className={`mechanism-quiz${kind === 'wpływ' ? ' mechanism-quiz--influence' : ''}`}
+      onMouseEnter={() => onHighlight(part)}
+      onMouseLeave={() => onHighlight(null)}
+      onFocus={() => onHighlight(part)}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) onHighlight(null)
+      }}
+    >
+      <div className="mechanism-quiz__number">{String(number).padStart(2, '0')}</div>
+      <div>
+        <span className="mechanism-quiz__eyebrow">{kind === 'wpływ' ? '6 MECHANIZMÓW WPŁYWU' : '6 TECHNIK DEZINFORMACJI'}</span>
+        <h3>{quizPartLabels[part]}</h3>
+        <blockquote>„{choice.text}”</blockquote>
+        <fieldset>
+          <legend>{question}</legend>
+          <p className="mechanism-quiz__hint">Możesz zaznaczyć więcej niż jedną odpowiedź.</p>
+          <div className="mechanism-options">
+            {options.map((tool) => {
+              const selected = state.selected.includes(tool.id)
+              return (
+                <label className={`mechanism-option${selected ? ' mechanism-option--selected' : ''}`} key={tool.id}>
+                  <input type="checkbox" checked={selected} onChange={() => onToggle(tool.id)} />
+                  <span className="mechanism-option__box" aria-hidden="true">{selected ? <Check size={13} /> : null}</span>
+                  <span>{tool.name}</span>
+                </label>
+              )
+            })}
+          </div>
+        </fieldset>
+        <div className="mechanism-quiz__actions">
+          <span>{state.selected.length ? `Zaznaczono: ${state.selected.length}` : 'Wybierz co najmniej jedną odpowiedź'}</span>
+          <button className="button button--dark" type="button" disabled={!state.selected.length} onClick={onCheck}>Sprawdź</button>
+        </div>
+
+        {submitted && (
+          <div className={`quiz-feedback${success ? ' quiz-feedback--success' : ' quiz-feedback--wrong'}`} aria-live="polite">
+            <div className="quiz-feedback__heading">
+              {success ? <CheckCircle2 size={20} /> : <CircleAlert size={20} />}
+              <strong>{success ? 'Dobrze! Trafnie rozpoznajesz co najmniej jeden z użytych mechanizmów.' : 'Jeszcze nie — te odpowiedzi nie opisują głównego zabiegu w tym fragmencie.'}</strong>
+            </div>
+            {success && (
+              <>
+                <h4>{choice.feedbackTitle}</h4>
+                <p>{choice.feedback}</p>
+                {correctSelected.map((id) => (
+                  <div className="quiz-feedback__definition" key={id}>
+                    <strong>{toolById[id].name}</strong>
+                    <p>{toolById[id].short}</p>
+                    <small>Jak rozpoznać: {toolById[id].recognition}</small>
+                  </div>
+                ))}
+                {missedCorrect.length > 0 && (
+                  <div className="quiz-feedback__reveal">
+                    <strong>W tym fragmencie wykorzystano również:</strong>
+                    {missedCorrect.map((id) => (
+                      <div className="quiz-feedback__definition" key={id}>
+                        <strong>{toolById[id].name}</strong>
+                        <p>{toolById[id].short}</p>
+                        <small>Jak rozpoznać: {toolById[id].recognition}</small>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </>
+            )}
+            {!success && <p>Przeczytaj wyjaśnienie, zmień odpowiedź i sprawdź ponownie.</p>}
+            {wrongSelected.length > 0 && (
+              <div className="quiz-feedback__corrections">
+                <strong>{success ? 'Te zaznaczenia warto skorygować:' : 'Dlaczego zaznaczone mechanizmy tu nie pasują:'}</strong>
+                {wrongSelected.map((id) => <WrongAnswerExplanation id={id} key={id} />)}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    </article>
+  )
 }
 
 function ChoiceCard({
@@ -254,6 +415,7 @@ function App() {
   const [copyNotice, setCopyNotice] = useState(false)
   const [debriefStep, setDebriefStep] = useState<DebriefStep>('points')
   const [highlightedPart, setHighlightedPart] = useState<ArticlePart | null>(null)
+  const [quizState, setQuizState] = useState<QuizState>(createQuizState)
 
   const scenario = scenarios.find((item) => item.id === selection.scenarioId)
   const headline = scenario ? getChoice(scenario.headlines, selection.headlineId) : undefined
@@ -266,6 +428,7 @@ function App() {
   const disinfoCount = [...activeIds].filter((id) => toolById[id].kind === 'dezinformacja').length
   const influenceCount = [...activeIds].filter((id) => toolById[id].kind === 'wpływ').length
   const complete = Boolean(headline && angle && evidence && visual && amplifier && disinfoCount >= 3 && influenceCount >= 1)
+  const quizComplete = quizParts.every((part) => quizState[part].solved)
 
   useEffect(() => {
     sessionStorage.setItem(storageKey, JSON.stringify({ stage, selection }))
@@ -277,6 +440,10 @@ function App() {
   }, [selection, stage])
 
   useEffect(() => {
+    setQuizState(createQuizState())
+  }, [selection.headlineId, selection.angleId, selection.evidenceId, selection.amplifierId])
+
+  useEffect(() => {
     if (!copyNotice) return
     const timeout = window.setTimeout(() => setCopyNotice(false), 2600)
     return () => window.clearTimeout(timeout)
@@ -284,6 +451,7 @@ function App() {
 
   const selectScenario = (scenarioId: string) => {
     setSelection({ ...emptySelection, scenarioId })
+    setQuizState(createQuizState())
     setStage('build')
   }
 
@@ -293,7 +461,34 @@ function App() {
     setSelection(emptySelection)
     setDebriefStep('points')
     setHighlightedPart(null)
+    setQuizState(createQuizState())
     setStage('intro')
+  }
+
+  const toggleQuizAnswer = (part: QuizPart, id: ToolId) => {
+    setQuizState((current) => {
+      const entry = current[part]
+      const selected = entry.selected.includes(id)
+        ? entry.selected.filter((selectedId) => selectedId !== id)
+        : [...entry.selected, id]
+      return { ...current, [part]: { ...entry, selected, submitted: null } }
+    })
+  }
+
+  const checkQuizAnswer = (part: QuizPart, choice: Choice, kind: 'dezinformacja' | 'wpływ') => {
+    setQuizState((current) => {
+      const entry = current[part]
+      const correctIds = choice.techniques.filter((id) => toolById[id].kind === kind)
+      const hasCorrect = entry.selected.some((id) => correctIds.includes(id))
+      return {
+        ...current,
+        [part]: {
+          ...entry,
+          submitted: [...entry.selected],
+          solved: entry.solved || hasCorrect,
+        },
+      }
+    })
   }
 
   const renderHeader = () => (
@@ -495,12 +690,11 @@ function App() {
     )
   }
 
-  const feedbackItems: { choice: Choice; part: ArticlePart }[] = [
-    { choice: headline, part: 'headline' },
-    { choice: angle, part: 'lead' },
-    { choice: evidence, part: 'evidence' },
-    { choice: visual, part: 'visual' },
-    { choice: amplifier, part: 'amplifier' },
+  const quizItems: { choice: Choice; part: QuizPart; kind: 'dezinformacja' | 'wpływ' }[] = [
+    { choice: headline, part: 'headline', kind: 'dezinformacja' },
+    { choice: angle, part: 'lead', kind: 'dezinformacja' },
+    { choice: evidence, part: 'evidence', kind: 'dezinformacja' },
+    { choice: amplifier, part: 'amplifier', kind: 'wpływ' },
   ]
   const selectedInfluenceId = amplifier.techniques.find((id) => toolById[id].kind === 'wpływ')
   const selectedInfluence = selectedInfluenceId ? toolById[selectedInfluenceId] : undefined
@@ -511,6 +705,7 @@ function App() {
   ]
   const debriefIndex = debriefSteps.findIndex((item) => item.id === debriefStep)
   const changeDebriefStep = (next: DebriefStep) => {
+    if (next !== 'points' && !quizComplete) return
     setHighlightedPart(null)
     setDebriefStep(next)
     window.scrollTo({ top: 0, behavior: 'auto' })
@@ -522,7 +717,13 @@ function App() {
       <main className="debrief-page">
         <section className="debrief-hero">
           <div className="debrief-hero__icon"><BookOpenCheck size={28} /></div>
-          <div><span>DEKONSTRUKCJA • {debriefIndex + 1} Z 3</span><h1>Dezinformacja tworzy przekaz. Wpływ społeczny nadaje mu siłę.</h1><p>Twój news wykorzystał {disinfoCount} {disinfoLabel(disinfoCount)}. Zasada „{selectedInfluence?.name}” miała skłonić odbiorcę do reakcji.</p></div>
+          <div>
+            <span>DEKONSTRUKCJA • {debriefIndex + 1} Z 3</span>
+            <h1>Dezinformacja tworzy przekaz. Wpływ społeczny nadaje mu siłę.</h1>
+            <p>{debriefStep === 'points'
+              ? `Twój news wykorzystał ${disinfoCount} ${disinfoLabel(disinfoCount)} oraz jeden mechanizm wpływu społecznego. Spróbuj je rozpoznać, zanim zobaczysz wyjaśnienia.`
+              : `Twój news wykorzystał ${disinfoCount} ${disinfoLabel(disinfoCount)}. Zasada „${selectedInfluence?.name}” miała skłonić odbiorcę do reakcji.`}</p>
+          </div>
         </section>
         <div className="debrief-layout">
           <div className="debrief-article">
@@ -541,7 +742,9 @@ function App() {
                   key={item.id}
                   className={debriefStep === item.id ? 'debrief-tab debrief-tab--active' : 'debrief-tab'}
                   onClick={() => changeDebriefStep(item.id)}
+                  disabled={item.id !== 'points' && !quizComplete}
                   aria-current={debriefStep === item.id ? 'step' : undefined}
+                  title={item.id !== 'points' && !quizComplete ? 'Najpierw rozwiąż cztery zadania z dekonstrukcji.' : undefined}
                 >
                   <span>{index + 1}</span>{item.label}
                 </button>
@@ -550,30 +753,48 @@ function App() {
 
             {debriefStep === 'points' && (
               <div className="debrief-panel__content">
-                <section className="influence-spotlight">
-                  <div className="influence-spotlight__icon"><Sparkles size={22} /></div>
-                  <div><span>WYKORZYSTANY MECHANIZM WPŁYWU SPOŁECZNEGO</span><h2>{selectedInfluence?.name}</h2><p>{selectedInfluence?.short} W tym newsie mechanizm wykorzystano, aby odbiorca nie poprzestał na przeczytaniu, lecz zareagował i przekazał treść dalej.</p></div>
-                </section>
-                <div className="feedback-heading"><span>5</span><div><h2>Wykorzystane techniki manipulacji / dezinformacji</h2><p>Najedź na kartę lub wybierz ją klawiaturą — zobaczysz miejsce użycia po lewej.</p></div></div>
-                {feedbackItems.map(({ choice, part }, index) => (
-                  <article
-                    className={`feedback-card${part === 'amplifier' ? ' feedback-card--influence' : ''}`}
-                    key={choice.id}
-                    tabIndex={0}
-                    onMouseEnter={() => setHighlightedPart(part)}
-                    onMouseLeave={() => setHighlightedPart(null)}
-                    onFocus={() => setHighlightedPart(part)}
-                    onBlur={() => setHighlightedPart(null)}
-                  >
-                    <div className="feedback-card__number">{String(index + 1).padStart(2, '0')}</div>
-                    <div>
-                      <div className="feedback-card__tags">{choice.techniques.map((id) => <Tag id={id} key={id} />)}</div>
-                      <h3>{choice.feedbackTitle}</h3>
-                      <blockquote>„{choice.text}”</blockquote>
-                      <p>{choice.feedback}</p>
-                    </div>
-                  </article>
+                <div className="feedback-heading"><span>4+1</span><div><h2>Wykorzystane techniki manipulacji / dezinformacji</h2><p>Rozwiąż cztery zadania. Wyjaśnienia zobaczysz dopiero po zaznaczeniu odpowiedzi i kliknięciu „Sprawdź”. Analiza obrazu znajduje się na końcu.</p></div></div>
+                <div className="quiz-progress" aria-live="polite">
+                  <div><strong>{quizParts.filter((part) => quizState[part].solved).length}/4</strong><span>rozpoznane fragmenty</span></div>
+                  <p>{quizComplete ? 'Świetnie — możesz przejść do części „Warto zapamiętać”.' : 'Aby przejść dalej, rozpoznaj co najmniej jeden właściwy mechanizm w każdym zadaniu.'}</p>
+                </div>
+                {quizItems.map(({ choice, part, kind }, index) => (
+                  <MechanismQuizCard
+                    choice={choice}
+                    part={part}
+                    number={index + 1}
+                    kind={kind}
+                    state={quizState[part]}
+                    onToggle={(id) => toggleQuizAnswer(part, id)}
+                    onCheck={() => checkQuizAnswer(part, choice, kind)}
+                    onHighlight={setHighlightedPart}
+                    key={`${part}-${choice.id}`}
+                  />
                 ))}
+                <article
+                  className="visual-analysis"
+                  tabIndex={0}
+                  onMouseEnter={() => setHighlightedPart('visual')}
+                  onMouseLeave={() => setHighlightedPart(null)}
+                  onFocus={() => setHighlightedPart('visual')}
+                  onBlur={() => setHighlightedPart(null)}
+                >
+                  <div className="mechanism-quiz__number">05</div>
+                  <div>
+                    <span className="mechanism-quiz__eyebrow">ANALIZA OBRAZU • BEZ PYTANIA</span>
+                    <h3>{visual.feedbackTitle}</h3>
+                    <blockquote>„{visual.text}”</blockquote>
+                    <p>{visual.feedback}</p>
+                    <div className="visual-analysis__tools">
+                      {visual.techniques.map((id) => (
+                        <div key={id}>
+                          <Tag id={id} />
+                          <p>{toolById[id].short} {toolById[id].recognition}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </article>
               </div>
             )}
 
@@ -619,7 +840,7 @@ function App() {
                 <ArrowLeft size={17} /> {debriefIndex === 0 ? 'Wróć do newsa' : 'Poprzednia strona'}
               </button>
               {debriefIndex < debriefSteps.length - 1 && (
-                <button className="button button--primary" type="button" onClick={() => changeDebriefStep(debriefSteps[debriefIndex + 1].id)}>
+                <button className="button button--primary" type="button" disabled={debriefStep === 'points' && !quizComplete} onClick={() => changeDebriefStep(debriefSteps[debriefIndex + 1].id)}>
                   Dalej: {debriefSteps[debriefIndex + 1].label} <ArrowRight size={17} />
                 </button>
               )}
