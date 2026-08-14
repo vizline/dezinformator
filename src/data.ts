@@ -245,24 +245,24 @@ export const scenarios: Scenario[] = [
     visuals: [
       {
         id: 'visual-1a', label: 'Selektywny kadr', image: 'images/1a.png',
-        imageAlt: 'Fotorealistyczna ilustracja AI polityka uchwyconego podczas gwałtownego gestu.',
-        text: 'Ciasny kadr polityka wykonany w chwili gwałtownego gestu i napiętej mimiki.',
+        imageAlt: 'Wygenerowany przez AI kadr wzburzonego prezydenta Polski podczas przemówienia.',
+        text: 'Wyrwany z przemówienia kadr prezydenta Polski, na którym napięta mimika sugeruje silne wzburzenie.',
         techniques: ['cherry-picking', 'emocje'], feedbackTitle: 'Najgorsza klatka zastępuje całe wystąpienie',
-        feedback: 'Autentycznie wyglądająca pojedyncza chwila może fałszywie sugerować ton całej konferencji, jeśli spokojna część wydarzenia pozostaje poza kadrem.',
+        feedback: 'Pojedyncza, starannie wybrana klatka może fałszywie sugerować ton całego przemówienia. Napięta mimika wzmacnia emocje, choć nie mówi nic o pełnym kontekście wypowiedzi.',
       },
       {
         id: 'visual-1b', label: 'Sugestia przez symbole', image: 'images/1b.png',
-        imageAlt: 'Fotorealistyczna ilustracja AI przemówienia z flagą i wojskowym obrazem w tle.',
-        text: 'Mówca ustawiony na tle dużej flagi sąsiedniego państwa i niewyraźnych sylwetek wojskowych.',
+        imageAlt: 'Wygenerowany przez AI kolaż prezydenta Polski, flagi Rosji i kolumny czołgów.',
+        text: 'Wygenerowany kolaż łączący wizerunek prezydenta Polski z flagą Rosji i kolumną czołgów.',
         techniques: ['falszywa-przyczyna'], feedbackTitle: 'Symbole tworzą nieudowodnione skojarzenie',
-        feedback: 'Flaga i wojskowe tło nie potwierdzają tezy newsa, ale ich sąsiedztwo podpowiada odbiorcy związek polityczny i militarny.',
+        feedback: 'Flaga Rosji i czołgi nie potwierdzają tezy newsa. Ich połączenie z wizerunkiem prezydenta automatycznie buduje skojarzenie z bezpośrednim zagrożeniem militarnym.',
       },
       {
         id: 'visual-1c', label: 'Pozorna tajność', image: 'images/1c.png',
-        imageAlt: 'Fotorealistyczna ilustracja AI spotkania obserwowanego przez uchylone drzwi.',
-        text: 'Spotkanie polityka z doradcami sfotografowane z oddali przez częściowo uchylone drzwi.',
+        imageAlt: 'Wygenerowana przez AI scena prezydenta Polski naradzającego się z wojskowymi za zamkniętymi drzwiami.',
+        text: 'Prezydent Polski naradzający się z wojskowymi, obserwowany z ukrycia przez szczelinę w drzwiach.',
         techniques: ['emocje', 'podszywanie'], feedbackTitle: 'Estetyka przecieku sugeruje sekret',
-        feedback: 'Kadr przypominający ukrytą kamerę nadaje rutynowej rozmowie pozór tajnej lub nielegalnej narady.',
+        feedback: 'Perspektywa osoby podglądającej przez drzwi nadaje spotkaniu pozór tajnej narady ukrywanej przed narodem, choć sam obraz nie dowodzi żadnej konspiracji.',
       },
     ],
     headlines: [

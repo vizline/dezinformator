@@ -52,7 +52,7 @@ describe('Dezinformator', () => {
     fireEvent.click(screen.getByText(/PILNE: Głowa państwa przyznaje/i))
     fireEvent.click(screen.getByText(/Głowa państwa powiedziała wprost/i))
     fireEvent.click(screen.getByText(/Według naszego informatora/i))
-    fireEvent.click(screen.getByText(/Ciasny kadr polityka wykonany/i))
+    fireEvent.click(screen.getByText(/Wyrwany z przemówienia kadr prezydenta Polski/i))
     fireEvent.click(screen.getByText(/Udostępnij natychmiast/i))
 
     const previewButtons = screen.getAllByRole('button', { name: /zobacz news/i })
@@ -60,7 +60,7 @@ describe('Dezinformator', () => {
     fireEvent.click(previewButtons[0])
     expect(screen.getByRole('heading', { name: /twój news jest gotowy/i })).toBeInTheDocument()
     expect(screen.getByText(/Wystąpienie, które miało uspokoić opinię publiczną/i)).toBeInTheDocument()
-    expect(screen.getByRole('img', { name: /polityka uchwyconego podczas gwałtownego gestu/i })).toHaveAttribute('src', expect.stringContaining('images/1a.png'))
+    expect(screen.getByRole('img', { name: /wzburzonego prezydenta Polski podczas przemówienia/i })).toHaveAttribute('src', expect.stringContaining('images/1a.png'))
     const influenceBar = screen.getByText(/wzmacniacz wpływu • cialdini/i).closest('.news-card__amplifier')
     const newsFigure = screen.getByRole('img').closest('figure')
     expect(influenceBar).not.toBeNull()
