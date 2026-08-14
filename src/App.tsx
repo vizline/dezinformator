@@ -26,10 +26,10 @@ import {
   scenarios,
   toolById,
   tools,
-  visualChoices,
   type Choice,
   type Scenario,
   type ToolId,
+  type VisualChoice,
 } from './data'
 
 type Stage = 'intro' | 'scenario' | 'build' | 'preview' | 'debrief'
@@ -75,7 +75,7 @@ function readSavedState(): { stage: Stage; selection: SelectionState } {
   return { stage: 'intro', selection: emptySelection }
 }
 
-function getChoice(options: Choice[], id: string) {
+function getChoice<T extends Choice>(options: T[], id: string) {
   return options.find((option) => option.id === id)
 }
 
@@ -144,14 +144,14 @@ function ArticlePreview({
   headline: Choice
   angle: Choice
   evidence: Choice
-  visual: Choice
+  visual: VisualChoice
   amplifier: Choice
   sessionCode: string
   compact?: boolean
   highlightedPart?: ArticlePart | null
   onBlockedCopy?: () => void
 }) {
-  const imageUrl = `${import.meta.env.BASE_URL}${scenario.image}`
+  const imageUrl = `${import.meta.env.BASE_URL}${visual.image}`
 
   return (
     <article
@@ -180,8 +180,11 @@ function ArticlePreview({
         <div className="news-card__eyebrow">SPECJALNE USTALENIA</div>
         <h1 className={`manipulation-target${highlightedPart === 'headline' ? ' manipulation-target--active' : ''}`}>{headline.text}</h1>
         <p className={`news-card__lead manipulation-target${highlightedPart === 'lead' ? ' manipulation-target--active' : ''}`}>{angle.text}</p>
+        <div className={`news-card__amplifier manipulation-target${highlightedPart === 'amplifier' ? ' manipulation-target--active' : ''}`}>
+          <span>WZMACNIACZ WPŁYWU • CIALDINI</span>{amplifier.text}
+        </div>
         <figure className={`news-card__figure news-card__figure--${visual.id} manipulation-target${highlightedPart === 'visual' ? ' manipulation-target--active' : ''}`}>
-          <img src={imageUrl} alt={scenario.imageAlt} draggable="false" />
+          <img src={imageUrl} alt={visual.imageAlt} draggable="false" />
           <Watermark sessionCode={sessionCode} />
           <div className="image-safety">ILUSTRACJA AI • SYMULACJA</div>
           <figcaption>{visual.text}</figcaption>
@@ -189,9 +192,6 @@ function ArticlePreview({
         <div className="news-card__body">
           <p>{scenario.articleBody[0]}</p>
           <p><span className={`news-card__evidence-inline manipulation-target${highlightedPart === 'evidence' ? ' manipulation-target--active' : ''}`}>{evidence.text}</span> {scenario.articleBody[1]}</p>
-        </div>
-        <div className={`news-card__amplifier manipulation-target${highlightedPart === 'amplifier' ? ' manipulation-target--active' : ''}`}>
-          <span>MECHANIZM WPŁYWU SPOŁECZNEGO</span>{amplifier.text}
         </div>
         <div className="news-card__author">
           <span className="author-avatar">R</span>
@@ -260,7 +260,7 @@ function App() {
   const headline = scenario ? getChoice(scenario.headlines, selection.headlineId) : undefined
   const angle = scenario ? getChoice(scenario.angles, selection.angleId) : undefined
   const evidence = getChoice(evidenceChoices, selection.evidenceId)
-  const visual = getChoice(visualChoices, selection.visualId)
+  const visual = scenario ? getChoice(scenario.visuals, selection.visualId) : undefined
   const amplifier = getChoice(amplifierChoices, selection.amplifierId)
   const selectedChoices = [headline, angle, evidence, visual, amplifier].filter(Boolean) as Choice[]
   const activeIds = new Set(selectedChoices.flatMap((choice) => choice.techniques))
@@ -423,17 +423,11 @@ function App() {
               </section>
 
               <section className="builder-section">
-                <div className="builder-section__heading"><span>04</span><div><h2>Opraw ilustrację</h2><p>Ten sam obraz może otrzymać zupełnie inne znaczenie.</p></div></div>
-                <div className="visual-builder">
-                  <div className={`visual-builder__image visual-builder__image--${selection.visualId || 'plain'}`}>
-                    <img src={`${import.meta.env.BASE_URL}${scenario.image}`} alt={scenario.imageAlt} />
-                    <div className="image-safety">ILUSTRACJA AI • SYMULACJA</div>
-                  </div>
-                  <div className="visual-builder__choices">
-                    {visualChoices.map((choice) => (
-                      <ChoiceCard compact key={choice.id} choice={choice} selected={selection.visualId === choice.id} onSelect={() => setSelection({ ...selection, visualId: choice.id })} />
-                    ))}
-                  </div>
+                <div className="builder-section__heading"><span>04</span><div><h2>Wybierz manipulację wizualną</h2><p>Wybierz kadr na podstawie opisu. Sam obraz zobaczysz dopiero w gotowym newsie.</p></div></div>
+                <div className="choice-grid">
+                  {scenario.visuals.map((choice) => (
+                    <ChoiceCard key={choice.id} choice={choice} selected={selection.visualId === choice.id} onSelect={() => setSelection({ ...selection, visualId: choice.id })} />
+                  ))}
                 </div>
               </section>
 

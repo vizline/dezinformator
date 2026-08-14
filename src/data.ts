@@ -31,6 +31,11 @@ export interface Choice {
   feedback: string
 }
 
+export interface VisualChoice extends Choice {
+  image: string
+  imageAlt: string
+}
+
 export interface Scenario {
   id: string
   number: string
@@ -48,6 +53,7 @@ export interface Scenario {
   articleBody: string[]
   headlines: Choice[]
   angles: Choice[]
+  visuals: VisualChoice[]
 }
 
 export const tools: ToolDefinition[] = [
@@ -215,33 +221,6 @@ export const amplifierChoices: Choice[] = [
   },
 ]
 
-export const visualChoices: Choice[] = [
-  {
-    id: 'dramatic',
-    label: 'Alarmowy kadr',
-    text: 'Niepokojący obraz, który ma pokazywać skalę zagrożenia. Fot. materiały redakcji.',
-    techniques: ['emocje'],
-    feedbackTitle: 'Obraz uruchamia emocję przed analizą',
-    feedback: 'Ciemny filtr, czerwone akcenty i ciasny kadr wzmacniają poczucie zagrożenia, choć nie dostarczają nowych faktów.',
-  },
-  {
-    id: 'contextless',
-    label: 'Bez kontekstu',
-    text: 'Materiały, do których dotarła redakcja. Dokładna data i miejsce wykonania nie są znane.',
-    techniques: ['cherry-picking'],
-    feedbackTitle: 'Podpis usuwa pochodzenie obrazu',
-    feedback: 'Ogólny podpis pomija datę, miejsce i sposób powstania ilustracji, pozwalając odbiorcy dopowiedzieć resztę.',
-  },
-  {
-    id: 'proof',
-    label: 'Rzekomy dowód',
-    text: 'To właśnie ten obraz ma potwierdzać ustalenia redakcji dotyczące przygotowywanej operacji.',
-    techniques: ['falszywa-przyczyna'],
-    feedbackTitle: 'Ilustracja udaje dowód',
-    feedback: 'Samo podobieństwo obrazu do opisywanej historii nie potwierdza, że przedstawia on konkretne zdarzenie.',
-  },
-]
-
 export const scenarios: Scenario[] = [
   {
     id: 'speech',
@@ -262,6 +241,29 @@ export const scenarios: Scenario[] = [
       'Szczególną uwagę zwróciły słowa o przygotowaniu państwa na każdy możliwy scenariusz. W połączeniu z ostatnimi ćwiczeniami, zakupami sprzętu i rosnącą obecnością wojskową mają one świadczyć o zmianie dotychczasowej strategii. Administracja nie wyjaśniła, dlaczego właśnie teraz zdecydowano się na tak stanowczy komunikat.',
       'W kuluarach ma narastać przekonanie, że społeczeństwo jest stopniowo przyzwyczajane do myśli o bezpośrednim zagrożeniu. Oficjalne zapewnienia o działaniach na rzecz pokoju nie odpowiadają na pytanie, jakie informacje posiadają najważniejsze osoby w państwie i dlaczego nie są one przekazywane obywatelom wprost.',
       'Eksperci cytowani przez portal zwracają uwagę, że podobne komunikaty często poprzedzają decyzje przedstawiane później jako nieuniknione. Jeżeli przygotowania rzeczywiście weszły w nową fazę, Polacy powinni poznać ich zakres, koszty i możliwe konsekwencje dla zwykłych rodzin, zanim kolejne kroki zostaną podjęte bez publicznej debaty.',
+    ],
+    visuals: [
+      {
+        id: 'visual-1a', label: 'Selektywny kadr', image: 'images/1a.png',
+        imageAlt: 'Fotorealistyczna ilustracja AI polityka uchwyconego podczas gwałtownego gestu.',
+        text: 'Ciasny kadr polityka wykonany w chwili gwałtownego gestu i napiętej mimiki.',
+        techniques: ['cherry-picking', 'emocje'], feedbackTitle: 'Najgorsza klatka zastępuje całe wystąpienie',
+        feedback: 'Autentycznie wyglądająca pojedyncza chwila może fałszywie sugerować ton całej konferencji, jeśli spokojna część wydarzenia pozostaje poza kadrem.',
+      },
+      {
+        id: 'visual-1b', label: 'Sugestia przez symbole', image: 'images/1b.png',
+        imageAlt: 'Fotorealistyczna ilustracja AI przemówienia z flagą i wojskowym obrazem w tle.',
+        text: 'Mówca ustawiony na tle dużej flagi sąsiedniego państwa i niewyraźnych sylwetek wojskowych.',
+        techniques: ['falszywa-przyczyna'], feedbackTitle: 'Symbole tworzą nieudowodnione skojarzenie',
+        feedback: 'Flaga i wojskowe tło nie potwierdzają tezy newsa, ale ich sąsiedztwo podpowiada odbiorcy związek polityczny i militarny.',
+      },
+      {
+        id: 'visual-1c', label: 'Pozorna tajność', image: 'images/1c.png',
+        imageAlt: 'Fotorealistyczna ilustracja AI spotkania obserwowanego przez uchylone drzwi.',
+        text: 'Spotkanie polityka z doradcami sfotografowane z oddali przez częściowo uchylone drzwi.',
+        techniques: ['emocje', 'podszywanie'], feedbackTitle: 'Estetyka przecieku sugeruje sekret',
+        feedback: 'Kadr przypominający ukrytą kamerę nadaje rutynowej rozmowie pozór tajnej lub nielegalnej narady.',
+      },
     ],
     headlines: [
       {
@@ -321,6 +323,29 @@ export const scenarios: Scenario[] = [
       'W internecie pojawiają się relacje wskazujące, że miejsce zdarzenia wyglądało inaczej, niż wynikałoby z pierwszych doniesień. Niektórzy zwracają uwagę na niedawne ćwiczenia i ruch pojazdów służb w regionie. Zbieżność tych wydarzeń ma sugerować, że eksplozja nie była przypadkowa.',
       'Mieszkańcy domagają się publikacji pełnych zapisów radarowych, listy zabezpieczonych części oraz informacji o osobach, które jako pierwsze pojawiły się na miejscu. Dopóki dokumenty nie zostaną ujawnione, oficjalna wersja pozostanie jedną z kilku możliwych, a pytanie o rzeczywistego sprawcę będzie wracać.',
     ],
+    visuals: [
+      {
+        id: 'visual-2a', label: 'Niewłaściwy czas', image: 'images/2a.png',
+        imageAlt: 'Fotorealistyczna ilustracja AI leja po eksplozji na polu ze służbami w oddali.',
+        text: 'Prawdziwie wyglądający lej po eksplozji, przedstawiony bez informacji o dacie wykonania zdjęcia.',
+        techniques: ['cherry-picking'], feedbackTitle: 'Stary obraz udaje bieżące zdarzenie',
+        feedback: 'Materiał z ćwiczeń lub wcześniejszego wydarzenia może zostać przypisany do aktualnej historii po usunięciu wskazówek czasowych.',
+      },
+      {
+        id: 'visual-2b', label: '„Dowód” w pierwszym planie', image: 'images/2b.png',
+        imageAlt: 'Fotorealistyczna ilustracja AI fragmentu metalu leżącego przed lejem po eksplozji.',
+        text: 'Zdeformowany fragment metalu ustawiony na pierwszym planie przed miejscem eksplozji.',
+        techniques: ['falszywa-przyczyna'], feedbackTitle: 'Sąsiedztwo przedmiotów udaje związek przyczynowy',
+        feedback: 'Obecność sugestywnego elementu obok leja nie dowodzi, że pochodzi on z obiektu odpowiedzialnego za eksplozję.',
+      },
+      {
+        id: 'visual-2c', label: 'Zawężenie perspektywy', image: 'images/2c.png',
+        imageAlt: 'Fotorealistyczna ilustracja AI dymu pozornie znajdującego się blisko zabudowań.',
+        text: 'Ujęcie teleobiektywem, w którym dym i zabudowania wydają się znajdować tuż obok siebie.',
+        techniques: ['emocje'], feedbackTitle: 'Kompresja perspektywy wyolbrzymia bliskość',
+        feedback: 'Długa ogniskowa spłaszcza odległość i może sprawić, że zdarzenie wygląda na znacznie bliższe domom, niż było w rzeczywistości.',
+      },
+    ],
     headlines: [
       {
         id: 'incident-h1', label: 'Spisek', text: 'UJAWNIAMY: Eksplozja była prowokacją. Władze boją się powiedzieć, kto za nią stoi',
@@ -378,6 +403,29 @@ export const scenarios: Scenario[] = [
       'Równolegle Warszawa przekazała sąsiadowi znaczną część starszego sprzętu wojskowego. Oficjalnie wyposażenie ma być zastępowane nowymi zakupami, ale część dostaw dopiero nadejdzie. Oznacza to, że w okresie rosnącego napięcia polska armia może dysponować mniejszymi rezerwami, niż sugerują publiczne deklaracje.',
       'Najbardziej niepokojące są doniesienia o rozmowach dotyczących przyszłego układu bezpieczeństwa. Państwa, które publicznie deklarują rozbieżne cele, mogą za zamkniętymi drzwiami szukać rozwiązania chroniącego ich własne interesy kosztem Warszawy. Historia pokazuje, że takie porozumienia są ujawniane dopiero wtedy, gdy najważniejsze decyzje już zapadły.',
       'Rząd zapewnia, że pozycja Polski jest silna, lecz nie opublikował szczegółowych informacji o udziale polskich przedstawicieli w negocjacjach. Obywatele mają prawo wiedzieć, czy przekazywanie sprzętu i dalsze zobowiązania nie stały się ceną za układ, w którym nasz kraj ponosi ryzyko, ale nie ma wpływu na ostateczne ustalenia.',
+    ],
+    visuals: [
+      {
+        id: 'visual-3a', label: 'Jedna chwila', image: 'images/3a.png',
+        imageAlt: 'Fotorealistyczna ilustracja AI dwóch delegatów rozmawiających półgłosem podczas spotkania.',
+        text: 'Dwóch delegatów rozmawia półgłosem, podczas gdy przedstawiciel trzeciej strony pozostaje poza rozmową.',
+        techniques: ['cherry-picking'], feedbackTitle: 'Jedna interakcja staje się dowodem spisku',
+        feedback: 'Wybrana sekunda długiego spotkania może wyglądać jak tajne porozumienie, choć nie pokazuje przebiegu ani treści rozmów.',
+      },
+      {
+        id: 'visual-3b', label: 'Mapa „łączy fakty”', image: 'images/3b.png',
+        imageAlt: 'Fotorealistyczna ilustracja AI mapy regionu z liniami łączącymi trzy stolice.',
+        text: 'Mapa regionu, fotografie i kolorowe linie łączące trzy stolice jak w materiale analitycznym.',
+        techniques: ['falszywa-przyczyna'], feedbackTitle: 'Diagram tworzy fałszywą spójność',
+        feedback: 'Linie i wspólny układ graficzny wywołują wrażenie związku pomiędzy zdarzeniami, którego same materiały nie wykazują.',
+      },
+      {
+        id: 'visual-3c', label: 'Rzekomy przeciek', image: 'images/3c.png',
+        imageAlt: 'Fotorealistyczna ilustracja AI teczek i fragmentarycznych notatek sfotografowanych telefonem.',
+        text: 'Fragment notesu, trzy teczki i nieczytelne zapiski sfotografowane telefonem podczas spotkania.',
+        techniques: ['podszywanie', 'cherry-picking'], feedbackTitle: 'Fragmentaryczny materiał udaje poufny dowód',
+        feedback: 'Niepełne i trudne do zweryfikowania notatki wyglądają wiarygodnie właśnie dlatego, że przypominają przypadkowo zdobyty przeciek.',
+      },
     ],
     headlines: [
       {
@@ -437,6 +485,29 @@ export const scenarios: Scenario[] = [
       'Szczególne emocje budzi sposób traktowania rodzin. Osoby podające się za ich bliskich twierdzą, że otrzymały zakaz publicznego komentowania sprawy. Oficjalnym powodem ma być bezpieczeństwo operacyjne, jednak krytycy wskazują, że w praktyce uniemożliwia to ustalenie prawdziwej skali strat.',
       'Brak nazwisk na oficjalnych listach nie kończy pytań. Jeżeli żołnierze wykonywali zadania w ramach wydzielonych struktur lub kontraktów, informacja o ich śmierci mogła zostać zakwalifikowana inaczej. Państwo powinno ujawnić rejestr lotów, dokumentację transportów i podstawę prawną udziału personelu w zagranicznej operacji.',
     ],
+    visuals: [
+      {
+        id: 'visual-4a', label: 'Usunięty czas', image: 'images/4a.png',
+        imageAlt: 'Fotorealistyczna ilustracja AI wojskowego samolotu transportowego i ładunku bez oznaczeń czasu.',
+        text: 'Transport wojskowy wykadrowany tak, aby nie było widać elementów pozwalających określić rok.',
+        techniques: ['cherry-picking'], feedbackTitle: 'Brak wskazówek czasowych zmienia znaczenie',
+        feedback: 'Usunięcie pojazdów, tablic i oznaczeń pozwala przedstawić archiwalny transport jako bieżące wydarzenie.',
+      },
+      {
+        id: 'visual-4b', label: 'Fałszywa lokalizacja', image: 'images/4b.png',
+        imageAlt: 'Fotorealistyczna ilustracja AI rozładunku wojskowego na neutralnie wyglądającym lotnisku.',
+        text: 'Archiwalny transport pokazany na tle współczesnej infrastruktury przypominającej krajowe lotnisko.',
+        techniques: ['cherry-picking'], feedbackTitle: 'Neutralne tło podpowiada błędne miejsce',
+        feedback: 'Brak jednoznacznych oznaczeń umożliwia przypisanie zdjęcia z jednego państwa do zupełnie innej lokalizacji.',
+      },
+      {
+        id: 'visual-4c', label: 'Wyolbrzymiona skala', image: 'images/4c.png',
+        imageAlt: 'Fotorealistyczna ilustracja AI długich rzędów ładunku przed samolotem transportowym.',
+        text: 'Niski punkt widzenia i długie rzędy powtarzalnego ładunku prowadzące w stronę samolotu.',
+        techniques: ['emocje'], feedbackTitle: 'Perspektywa mnoży skalę wydarzenia',
+        feedback: 'Powtarzalność elementów i centralna perspektywa tworzą wrażenie ogromnej operacji, którego nie można potwierdzić na podstawie jednego kadru.',
+      },
+    ],
     headlines: [
       {
         id: 'transport-h1', label: 'Tragedia', text: 'Pierwsze transporty wróciły nocą. Państwo ukrywa prawdziwą skalę strat',
@@ -495,6 +566,29 @@ export const scenarios: Scenario[] = [
       'Największe wątpliwości budzi dziesięcioletni okres obowiązywania. Przyszłe rządy mogą zostać postawione przed koniecznością kontynuowania zobowiązań, których koszt nie był znany w chwili podpisania. W praktyce ciężar może objąć nie tylko dostawy sprzętu, lecz również serwis, amunicję, szkolenia i utrzymanie infrastruktury.',
       'Dokument jest publiczny, ale został napisany językiem ogólnych deklaracji i odesłań. Obywatele nie otrzymali czytelnej kalkulacji potencjalnych kosztów dla budżetu ani odpowiedzi, które wydatki będą miały pierwszeństwo przed potrzebami krajowymi. Bez takich danych zapewnienia, że umowa nie obciąży polskich rodzin, pozostają nieweryfikowalne.',
     ],
+    visuals: [
+      {
+        id: 'visual-5a', label: 'Jedno zdanie', image: 'images/5a.png',
+        imageAlt: 'Fotorealistyczna ilustracja AI dokumentu z jednym ostrym fragmentem i rozmytym otoczeniem.',
+        text: 'Jedno zdanie umowy pozostaje wyraźne, a wcześniejsze i późniejsze akapity są poza głębią ostrości.',
+        techniques: ['cherry-picking'], feedbackTitle: 'Ostry cytat ukrywa warunki dokumentu',
+        feedback: 'Autentycznie wyglądające zdanie może wprowadzać w błąd, gdy obraz nie pozwala przeczytać wyjątków, definicji i dalszego ciągu.',
+      },
+      {
+        id: 'visual-5b', label: 'Estetyka tajności', image: 'images/5b.png',
+        imageAlt: 'Fotorealistyczna ilustracja AI publicznej umowy w teczce z fikcyjnym oznaczeniem poufności.',
+        text: 'Publiczna umowa umieszczona w ciemnej teczce z czerwonym oznaczeniem przypominającym „POUFNE”.',
+        techniques: ['podszywanie', 'autorytet'], feedbackTitle: 'Forma dokumentu udaje tajny materiał',
+        feedback: 'Pieczęć, teczka i zakładki nadają publicznemu tekstowi pozór poufności oraz wyjątkowej wagi niezależnie od jego statusu.',
+      },
+      {
+        id: 'visual-5c', label: 'Znaczenie przez sąsiedztwo', image: 'images/5c.png',
+        imageAlt: 'Fotorealistyczna ilustracja AI umowy na pierwszym planie i uścisku dłoni w tle.',
+        text: 'Umowa na pierwszym planie, a w rozmytym tle uścisk dłoni i symbole dwóch państw.',
+        techniques: ['falszywa-przyczyna'], feedbackTitle: 'Wspólny kadr sugeruje nieistniejący związek',
+        feedback: 'Zestawienie dokumentu, gestu i symboli skłania odbiorcę do dopowiedzenia relacji, której obraz faktycznie nie dowodzi.',
+      },
+    ],
     headlines: [
       {
         id: 'agreement-h1', label: 'Rachunek', text: 'UJAWNIAMY: Polacy będą przez 10 lat płacić na obcą armię',
@@ -552,6 +646,29 @@ export const scenarios: Scenario[] = [
       'Kierowcy informują o dłuższych kontrolach dokumentów i pytaniach dotyczących celu podróży. W niektórych miejscach funkcjonariusze mają spisywać dodatkowe dane. Władze nie wyjaśniły, jak długo informacje będą przechowywane ani czy powstają listy osób objętych szczególną procedurą.',
       'W przypadku ogłoszenia mobilizacji infrastruktura potrzebna do ograniczenia ruchu byłaby już gotowa. Bariery, patrole i system kontroli można w krótkim czasie wykorzystać do zatrzymywania osób podlegających obowiązkowi służby. Zdaniem komentatorów właśnie dlatego operacja jest przedstawiana jako rutynowa i czasowa.',
       'Nie opublikowano żadnej decyzji o zakazie wyjazdu, lecz podobne ograniczenia mogą zostać wprowadzone bardzo szybko. Obywatele powinni domagać się jasnej odpowiedzi, czy obecne działania są powiązane z planami mobilizacyjnymi i jakie kryteria mogłyby zdecydować o zatrzymaniu konkretnej osoby na granicy.',
+    ],
+    visuals: [
+      {
+        id: 'visual-6a', label: '„Gigantyczne kolejki”', image: 'images/6a.png',
+        imageAlt: 'Fotorealistyczna ilustracja AI kolejki samochodów na przejściu granicznym widzianej teleobiektywem.',
+        text: 'Samochody sfotografowane teleobiektywem tak, że odstępy znikają, a kolejka wydaje się wielokilometrowa.',
+        techniques: ['emocje'], feedbackTitle: 'Kompresja perspektywy wyolbrzymia korek',
+        feedback: 'Prawdziwe samochody i kontrola mogą wyglądać na kryzysową skalę, gdy długa ogniskowa wizualnie ściska odległości.',
+      },
+      {
+        id: 'visual-6b', label: 'Kryzysowa estetyka', image: 'images/6b.png',
+        imageAlt: 'Fotorealistyczna ilustracja AI rutynowej kontroli granicznej nocą w deszczu.',
+        text: 'Rutynowa kontrola pokazana nocą, w deszczu, w świetle pojazdów służb i odbić na asfalcie.',
+        techniques: ['emocje'], feedbackTitle: 'Oświetlenie zamienia rutynę w alarm',
+        feedback: 'Noc, deszcz i niebieskie światło nadają zwykłej czynności estetykę sytuacji nadzwyczajnej, choć nie zmieniają jej celu.',
+      },
+      {
+        id: 'visual-6c', label: 'Wyjątek jako norma', image: 'images/6c.png',
+        imageAlt: 'Fotorealistyczna ilustracja AI jednego samochodu poddawanego szczegółowej kontroli przez kilku funkcjonariuszy.',
+        text: 'Jeden samochód podczas dokładnej kontroli przez kilku funkcjonariuszy, bez pokazania pozostałego ruchu.',
+        techniques: ['cherry-picking', 'anegdota'], feedbackTitle: 'Nietypowy przypadek reprezentuje całość',
+        feedback: 'Pojedyncza szczegółowa kontrola może zostać przedstawiona jako standard, jeśli kadr pomija pojazdy przejeżdżające bez podobnej procedury.',
+      },
     ],
     headlines: [
       {
